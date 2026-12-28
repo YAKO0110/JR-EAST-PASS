@@ -3,1330 +3,2043 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JR EAST PASS 2026 全攻略｜路線地圖・車種・新幹線時間・周邊景點</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans TC -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-    <!-- Leaflet CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans TC"', 'sans-serif'],
-                    },
-                    colors: {
-                        jr: {
-                            green: '#008024',
-                            dark: '#0F172A',
-                            bg: '#F8FAFC',
-                            tohoku: '#008C32',
-                            akita: '#E6005C',
-                            yamagata: '#F07D00',
-                            joetsu: '#F15A64',
-                            hokuriku: '#005BAC',
-                            airport: '#0284C7',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <title>JR EAST PASS 全攻略｜Google 地圖・路線範圍・車種・新幹線時間・周邊景點</title>
     <style>
+        :root {
+            --jr-green: #008C45;
+            --jr-green-dark: #006B34;
+            --jr-green-light: #E6F4EC;
+            --slate-900: #0F172A;
+            --slate-800: #1E293B;
+            --slate-700: #334155;
+            --slate-600: #475569;
+            --slate-500: #64748B;
+            --slate-400: #94A3B8;
+            --slate-200: #E2E8F0;
+            --slate-100: #F1F5F9;
+            --bg-page: #F8FAFC;
+            --white: #FFFFFF;
+
+            --line-tohoku: #008C45;
+            --line-akita: #E6005C;
+            --line-yamagata: #F39800;
+            --line-joetsu: #F05A7E;
+            --line-hokuriku: #0072BC;
+            --line-airport: #6366F1;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            background-color: #F8FAFC;
-            color: #0F172A;
-            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--slate-900);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
         }
-        /* 自訂捲軸 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+
+        a {
+            color: inherit;
+            text-decoration: none;
         }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+
+        button, input, select {
+            font-family: inherit;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 3px;
+
+        /* Header & Navigation */
+        .site-header {
+            background-color: var(--slate-900);
+            color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Leaflet 地圖高度與圓形標記樣式 */
-        #map {
-            height: 600px;
+
+        .container {
+            max-width: 1320px;
             width: 100%;
-            z-index: 10;
+            margin: 0 auto;
+            padding: 0 16px;
         }
-        @media (max-width: 1024px) {
-            #map {
-                height: 450px;
-            }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0 10px;
         }
-        .station-marker-icon {
-            border-radius: 50%;
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
-        .station-marker-icon:hover {
-            transform: scale(1.3);
-            z-index: 1000 !important;
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--jr-green), #00A854);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
         }
-        .station-marker-active {
-            transform: scale(1.45) !important;
-            border-color: #FACC15 !important;
-            box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.45), 0 4px 10px rgba(0,0,0,0.4) !important;
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
-        /* 隱藏水平捲動條但保留滑動 */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+
+        .brand-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(0, 140, 69, 0.25);
+            color: #6EE7B7;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            padding: 2px 8px;
+            border-radius: 999px;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--slate-400);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .api-btn {
+            background: var(--slate-800);
+            color: var(--slate-200);
+            border: 1px solid var(--slate-700);
+            border-radius: 10px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .api-btn:hover {
+            background: var(--slate-700);
+            border-color: var(--slate-500);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px 0 12px;
             scrollbar-width: none;
         }
-        .tab-active {
-            background-color: #008024;
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(0, 128, 36, 0.25);
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
         }
-        .fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
+
+        .tab-btn {
+            background: transparent;
+            color: var(--slate-300);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
         }
+
+        .tab-btn:hover {
+            background: var(--slate-800);
+            color: var(--white);
+        }
+
+        .tab-btn.active {
+            background: var(--jr-green);
+            color: var(--white);
+            box-shadow: 0 3px 10px rgba(0, 140, 69, 0.35);
+        }
+
+        /* Main Area */
+        main {
+            flex: 1;
+            padding: 20px 0 36px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Common Cards & Controls */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            border: 1px solid var(--slate-200);
+            background: var(--slate-100);
+            color: var(--slate-700);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s;
+        }
+
+        .chip:hover {
+            background: var(--slate-200);
+        }
+
+        .chip.active {
+            background: var(--slate-900);
+            color: var(--white);
+            border-color: var(--slate-900);
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .search-input {
+            padding: 8px 12px;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            background: var(--bg-page);
+            font-size: 0.85rem;
+            color: var(--slate-900);
+            min-width: 220px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--jr-green);
+            box-shadow: 0 0 0 3px rgba(0, 140, 69, 0.15);
+            background: var(--white);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .btn-primary {
+            background: var(--jr-green);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--jr-green-dark);
+        }
+
+        .btn-outline {
+            background: var(--white);
+            color: var(--slate-700);
+            border: 1px solid var(--slate-200);
+        }
+
+        .btn-outline:hover {
+            background: var(--slate-100);
+        }
+
+        .btn-blue {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+        }
+
+        .btn-blue:hover {
+            background: #DBEAFE;
+        }
+
+        /* =========================================
+           TAB 1: Google Map Split Layout
+           ========================================= */
+        .map-layout {
+            display: grid;
+            grid-template-columns: 310px 1fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .station-sidebar {
+            display: flex;
+            flex-direction: column;
+            max-height: 680px;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--slate-200);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--slate-700);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-page);
+        }
+
+        .station-list {
+            overflow-y: auto;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .station-item {
+            text-align: left;
+            width: 100%;
+            background: var(--white);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .station-item:hover {
+            border-color: var(--jr-green);
+            background: #F4FBF7;
+        }
+
+        .station-item.active {
+            border-color: var(--jr-green);
+            background: var(--jr-green-light);
+            box-shadow: 0 0 0 2px rgba(0, 140, 69, 0.15);
+        }
+
+        .station-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .station-name {
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--slate-900);
+        }
+
+        .station-time-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--slate-100);
+            color: var(--slate-700);
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .station-meta {
+            font-size: 0.75rem;
+            color: var(--slate-500);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .map-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .map-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--slate-200);
+            background: #E2E8F0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .map-wrapper.fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            border-radius: 0;
+            border: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-wrapper.fullscreen #google-map {
+            height: calc(100vh - 46px);
+        }
+
+        #google-map {
+            width: 100%;
+            height: 480px;
+        }
+
+        .map-controls-overlay {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 20;
+            display: flex;
+            gap: 8px;
+        }
+
+        .map-float-btn {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--slate-800);
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .map-float-btn:hover {
+            background: var(--white);
+            color: var(--jr-green);
+        }
+
+        .map-legend {
+            background: var(--white);
+            border-top: 1px solid var(--slate-200);
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.75rem;
+            color: var(--slate-600);
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        .legend-line {
+            width: 16px;
+            height: 4px;
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        /* Diagnostic Error Card inside Map */
+        .map-error-box {
+            height: 480px;
+            background: linear-gradient(135deg, #FFFBEB, #FEF2F2);
+            padding: 28px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: left;
+            overflow-y: auto;
+        }
+
+        .map-error-inner {
+            max-width: 560px;
+            background: var(--white);
+            border: 1px solid #FECACA;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .map-error-title {
+            color: #B91C1C;
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .map-error-list {
+            margin: 12px 0 16px 18px;
+            font-size: 0.85rem;
+            color: var(--slate-700);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Station Detail Drawer Card */
+        .detail-card {
+            padding: 18px 20px;
+        }
+
+        .detail-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .detail-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--slate-900);
+        }
+
+        .detail-jp {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--slate-500);
+            margin-left: 6px;
+        }
+
+        .line-badge {
+            display: inline-block;
+            color: var(--white);
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .detail-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .stat-box {
+            background: var(--bg-page);
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--slate-500);
+            font-weight: 600;
+        }
+
+        .stat-val {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--slate-900);
+            margin-top: 2px;
+        }
+
+        .attr-mini-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .attr-mini-card {
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            padding: 10px 12px;
+            background: var(--white);
+        }
+
+        /* =========================================
+           TAB 2: Pass Coverage & Calculator
+           ========================================= */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .pass-card {
+            padding: 20px;
+        }
+
+        .pass-price-tag {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--jr-green);
+        }
+
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 0.87rem;
+            color: var(--slate-700);
+        }
+
+        .check-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .notice-box {
+            background: #FFF1F2;
+            border: 1px solid #FECDD3;
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            margin-top: 16px;
+        }
+
+        .calc-box {
+            padding: 22px;
+            margin-top: 18px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: var(--slate-200);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--jr-green), #10B981);
+            transition: width 0.35s ease;
+        }
+
+        .segment-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--slate-200);
+            border-radius: 10px;
+            background: var(--bg-page);
+            font-size: 0.85rem;
+        }
+
+        /* =========================================
+           TAB 3: Trains
+           ========================================= */
+        .train-card {
+            padding: 18px;
+            border-top: 4px solid var(--jr-green);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .seat-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .seat-reserved {
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+        }
+
+        .seat-both {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        /* =========================================
+           TAB 4: Time Matrix
+           ========================================= */
+        .lookup-box {
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #F0FDF4, #EFF6FF);
+            border: 1px solid #BBF7D0;
+            border-radius: var(--radius-lg);
+        }
+
+        .lookup-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .select-input {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--slate-200);
+            background: var(--white);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--slate-800);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+            font-size: 0.86rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 14px;
+            background: var(--bg-page);
+            color: var(--slate-600);
+            font-size: 0.78rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--slate-100);
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: #F8FAFC;
+        }
+
+        .duration-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: var(--slate-100);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .duration-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        /* =========================================
+           TAB 5: Attractions
+           ========================================= */
+        .attr-card {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .tag-pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--slate-100);
+            color: var(--slate-600);
+        }
+
+        /* Modal & Toast */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--white);
+            border-radius: 16px;
+            max-width: 460px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--slate-900);
+            color: var(--white);
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s;
+            z-index: 4000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        footer {
+            background: var(--white);
+            border-top: 1px solid var(--slate-200);
+            padding: 18px 0;
+            font-size: 0.78rem;
+            color: var(--slate-500);
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 980px) {
+            .map-layout {
+                grid-template-columns: 1fr;
+            }
+            .station-sidebar {
+                max-height: 260px;
+                order: 2;
+            }
+            .map-right-col {
+                order: 1;
+            }
+            #google-map, .map-error-box {
+                height: 360px;
+            }
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            .detail-stats {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col">
+<body>
 
-    <!-- 頂部導覽與關鍵數據列 -->
-    <header class="bg-jr-dark text-white shadow-lg sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-jr-green flex items-center justify-center shadow-inner shrink-0">
-                        <i data-lucide="train-front" class="w-6 h-6 text-white"></i>
+    <!-- 頂部導覽列 -->
+    <header class="site-header">
+        <div class="container">
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="3" width="16" height="16" rx="2"></rect>
+                            <path d="M4 11h16"></path>
+                            <path d="M12 3v8"></path>
+                            <path d="m8 19-2 3"></path>
+                            <path d="m18 22-2-3"></path>
+                            <path d="M8 15h.01"></path>
+                            <path d="M16 15h.01"></path>
+                        </svg>
                     </div>
                     <div>
-                        <div class="flex items-center flex-wrap gap-2">
-                            <h1 class="text-lg sm:text-xl font-bold tracking-tight">JR EAST PASS 2026 全攻略</h1>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                                2026/3/14 整合改版最新資料
-                            </span>
+                        <div class="brand-title">
+                            JR EAST PASS 全攻略
+                            <span class="brand-badge">Google Maps 互動版</span>
                         </div>
-                        <p class="text-xs text-slate-300 mt-0.5">路線地圖 ・ 可搭車種 ・ 新幹線時間 ・ 周邊景點 ・ 回本試算</p>
+                        <div class="brand-sub">路線範圍 ・ 可搭車種 ・ 新幹線時間 ・ 車站周邊景點 ・ 回本試算</div>
                     </div>
                 </div>
-
-                <!-- 關鍵數據膠囊 -->
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
-                        <span class="text-slate-400">5日券</span>
-                        <span class="font-bold text-emerald-400">¥35,000</span>
-                    </div>
-                    <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
-                        <span class="text-slate-400">10日券</span>
-                        <span class="font-bold text-sky-400">¥50,000</span>
-                    </div>
-                    <div class="hidden sm:flex bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 items-center gap-1.5">
-                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i>
-                        <span class="text-slate-200">關東・東北・長野・新潟</span>
-                    </div>
-                    <div class="hidden lg:flex bg-slate-800/90 border border-slate-700 rounded-lg px-2.5 py-1.5 items-center gap-1.5">
-                        <i data-lucide="ticket" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span class="text-slate-200">普通車指定席免費劃位</span>
-                    </div>
+                <div class="header-actions">
+                    <button class="api-btn" onclick="openApiModal()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                        API Key 設定
+                    </button>
                 </div>
             </div>
 
-            <!-- 主分頁導覽 Tabs -->
-            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 pt-1" id="main-tabs">
-                <button onclick="switchTab('map')" data-tab="map" class="tab-btn tab-active flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                    <i data-lucide="map" class="w-4 h-4"></i>
-                    互動路線地圖
-                </button>
-                <button onclick="switchTab('pass')" data-tab="pass" class="tab-btn text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                    <i data-lucide="calculator" class="w-4 h-4"></i>
-                    票券範圍與回本試算
-                </button>
-                <button onclick="switchTab('trains')" data-tab="trains" class="tab-btn text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                    <i data-lucide="tram-front" class="w-4 h-4"></i>
-                    可搭乘車種與觀光列車
-                </button>
-                <button onclick="switchTab('times')" data-tab="times" class="tab-btn text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                    <i data-lucide="clock" class="w-4 h-4"></i>
-                    各站新幹線時間對照
-                </button>
-                <button onclick="switchTab('attractions')" data-tab="attractions" class="tab-btn text-slate-300 hover:bg-slate-800 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all">
-                    <i data-lucide="compass" class="w-4 h-4"></i>
-                    周邊景點探索
-                </button>
+            <nav class="nav-tabs" id="main-tabs">
+                <button class="tab-btn active" data-tab="map" onclick="switchTab('map')">🗺️ 互動路線地圖</button>
+                <button class="tab-btn" data-tab="pass" onclick="switchTab('pass')">🎫 服務範圍與回本試算</button>
+                <button class="tab-btn" data-tab="trains" onclick="switchTab('trains')">🚄 可搭乘車種圖鑑</button>
+                <button class="tab-btn" data-tab="times" onclick="switchTab('times')">⏱️ 新幹線時間對照表</button>
+                <button class="tab-btn" data-tab="attractions" onclick="switchTab('attractions')">♨️ 車站周邊景點探索</button>
             </nav>
         </div>
     </header>
 
-    <!-- 通知 Toast (取代 alert) -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] bg-jr-dark text-white px-4 py-2.5 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-2 text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
-        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toast-msg">已加入回本試算</span>
-    </div>
-
-    <!-- 主內容區 -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <main class="container">
 
         <!-- =========================================
-             分頁 1：互動路線地圖 (預設頁)
+             TAB 1: 互動路線地圖 (Google Maps)
              ========================================= -->
-        <section id="tab-map" class="tab-content fade-in space-y-4">
-            <!-- 篩選與搜尋列 -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0" id="map-line-filters">
-                    <button onclick="filterMapLine('all')" data-line="all" class="line-filter-btn bg-jr-dark text-white px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all">全部路線</button>
-                    <button onclick="filterMapLine('tohoku')" data-line="tohoku" class="line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#008C32]"></span>東北新幹線
-                    </button>
-                    <button onclick="filterMapLine('akita')" data-line="akita" class="line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#E6005C]"></span>秋田新幹線
-                    </button>
-                    <button onclick="filterMapLine('yamagata')" data-line="yamagata" class="line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#F07D00]"></span>山形新幹線
-                    </button>
-                    <button onclick="filterMapLine('joetsu')" data-line="joetsu" class="line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#F15A64]"></span>上越新幹線
-                    </button>
-                    <button onclick="filterMapLine('hokuriku')" data-line="hokuriku" class="line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#005BAC]"></span>北陸新幹線
-                    </button>
-                    <button onclick="filterMapLine('airport')" data-line="airport" class="line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>機場・日光
-                    </button>
+        <section id="tab-map" class="tab-panel active">
+            <div class="card filter-bar">
+                <div class="chip-group" id="map-line-chips">
+                    <button class="chip active" data-line="all" onclick="filterMapLine('all')">全部路線</button>
+                    <button class="chip" data-line="tohoku" onclick="filterMapLine('tohoku')"><span class="dot" style="background:var(--line-tohoku)"></span>東北新幹線</button>
+                    <button class="chip" data-line="akita" onclick="filterMapLine('akita')"><span class="dot" style="background:var(--line-akita)"></span>秋田新幹線</button>
+                    <button class="chip" data-line="yamagata" onclick="filterMapLine('yamagata')"><span class="dot" style="background:var(--line-yamagata)"></span>山形新幹線</button>
+                    <button class="chip" data-line="joetsu" onclick="filterMapLine('joetsu')"><span class="dot" style="background:var(--line-joetsu)"></span>上越新幹線</button>
+                    <button class="chip" data-line="hokuriku" onclick="filterMapLine('hokuriku')"><span class="dot" style="background:var(--line-hokuriku)"></span>北陸新幹線</button>
+                    <button class="chip" data-line="airport" onclick="filterMapLine('airport')"><span class="dot" style="background:var(--line-airport)"></span>機場與近郊</button>
                 </div>
-
-                <div class="relative w-full lg:w-64 shrink-0">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="map-search" oninput="searchMapStations(this.value)" placeholder="搜尋車站或景點 (如: 銀山、仙台)..." class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-jr-green/40 focus:border-jr-green transition-all">
-                </div>
+                <input type="text" id="map-search" class="search-input" placeholder="搜尋車站或景點 (如：銀山、仙台)..." oninput="renderStationList()">
             </div>
 
-            <!-- 地圖與右側詳情卡片雙欄布局 -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- 左側地圖 -->
-                <div class="lg:col-span-7 xl:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
-                    <div id="map"></div>
-                    <!-- 地圖圖例 -->
-                    <div class="bg-white/95 backdrop-blur-sm border-t border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <span class="flex items-center gap-1"><span class="w-4 h-1 bg-[#008C32] rounded"></span>東北</span>
-                            <span class="flex items-center gap-1"><span class="w-4 h-1 bg-[#E6005C] rounded"></span>秋田</span>
-                            <span class="flex items-center gap-1"><span class="w-4 h-1 bg-[#F07D00] rounded"></span>山形</span>
-                            <span class="flex items-center gap-1"><span class="w-4 h-1 bg-[#F15A64] rounded"></span>上越</span>
-                            <span class="flex items-center gap-1"><span class="w-4 h-1 bg-[#005BAC] rounded"></span>北陸</span>
-                            <span class="flex items-center gap-1"><span class="w-4 h-1 bg-[#0284C7] rounded"></span>機場</span>
-                            <span class="flex items-center gap-1"><span class="w-4 h-0.5 border-t-2 border-dashed border-slate-400"></span>非適用區間</span>
-                        </div>
-                        <button onclick="resetMapView()" class="text-jr-green font-semibold hover:underline flex items-center gap-1">
-                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>重設視角
-                        </button>
+            <div class="map-layout">
+                <!-- 左側車站清單 -->
+                <aside class="card station-sidebar">
+                    <div class="sidebar-header">
+                        <span>主要車站清單</span>
+                        <span id="station-count-label" style="color:var(--jr-green)">26 站</span>
                     </div>
-                </div>
+                    <div class="station-list" id="station-list"></div>
+                </aside>
 
-                <!-- 右側車站詳情卡片 -->
-                <div class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col max-h-[660px]" id="station-detail-panel">
-                    <!-- 內容由 JS 動態渲染 -->
+                <!-- 右側地圖與詳情 -->
+                <div class="map-right-col">
+                    <div class="map-wrapper" id="map-wrapper">
+                        <div class="map-controls-overlay">
+                            <button class="map-float-btn" onclick="resetMapView()">↺ 重設視角</button>
+                            <button class="map-float-btn" id="fullscreen-btn" onclick="toggleMapFullscreen()">⛶ 全螢幕地圖</button>
+                        </div>
+                        <div id="google-map"></div>
+                        <div class="map-legend">
+                            <div class="legend-items">
+                                <span class="legend-item"><span class="legend-line" style="background:var(--line-tohoku)"></span>東北</span>
+                                <span class="legend-item"><span class="legend-line" style="background:var(--line-akita)"></span>秋田</span>
+                                <span class="legend-item"><span class="legend-line" style="background:var(--line-yamagata)"></span>山形</span>
+                                <span class="legend-item"><span class="legend-line" style="background:var(--line-joetsu)"></span>上越</span>
+                                <span class="legend-item"><span class="legend-line" style="background:var(--line-hokuriku)"></span>北陸(JR東)</span>
+                                <span class="legend-item"><span class="legend-line" style="background:var(--line-airport)"></span>機場/日光</span>
+                            </div>
+                            <span>點擊標記或左側車站查看詳情</span>
+                        </div>
+                    </div>
+
+                    <!-- 車站詳細資訊卡片 -->
+                    <div class="card detail-card" id="station-detail-card"></div>
                 </div>
             </div>
         </section>
 
         <!-- =========================================
-             分頁 2：票券範圍與回本試算
+             TAB 2: 服務範圍與回本試算
              ========================================= -->
-        <section id="tab-pass" class="tab-content hidden fade-in space-y-6">
-            <!-- 2026 重大改版公告卡片 -->
-            <div class="bg-gradient-to-br from-jr-dark via-slate-900 to-emerald-950 rounded-2xl p-6 text-white shadow-lg border border-slate-800">
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="space-y-2 max-w-3xl">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold">
-                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 2026 年 3 月 14 日重大改版
-                        </span>
-                        <h2 class="text-xl sm:text-2xl font-bold">全新整合單一「JR EAST PASS」</h2>
-                        <p class="text-sm text-slate-300 leading-relaxed">
-                            原本的「東北地區」與「長野・新潟地區」兩張周遊券已於 2026/3/13 停售，整合為覆蓋範圍更廣、彈性更高的單一版本。不論想一次玩遍仙台＋輕井澤＋銀山溫泉，還是從青森一路玩到新潟，一張票全部搞定！
-                        </p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3 shrink-0">
-                        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl p-3.5 text-center">
-                            <div class="text-xs text-slate-300 font-medium">連續 5 日券</div>
-                            <div class="text-2xl font-black text-emerald-400 mt-1">¥35,000</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">兒童 ¥17,500</div>
+        <section id="tab-pass" class="tab-panel">
+            <div class="grid-2">
+                <div class="card pass-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                        <div>
+                            <span class="line-badge" style="background:var(--jr-green)">東北地區</span>
+                            <h2 style="font-size:1.15rem;font-weight:800;margin-top:4px;">JR EAST PASS（東北地區）</h2>
                         </div>
-                        <div class="bg-white/10 backdrop-blur border border-white/15 rounded-xl p-3.5 text-center">
-                            <div class="text-xs text-slate-300 font-medium">連續 10 日券</div>
-                            <div class="text-2xl font-black text-sky-400 mt-1">¥50,000</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">兒童 ¥25,000</div>
+                        <div style="text-align:right;">
+                            <div class="pass-price-tag">¥30,000</div>
+                            <div style="font-size:0.74rem;color:var(--slate-500);">連續 5 天 / 兒童半價</div>
                         </div>
                     </div>
+                    <ul class="check-list">
+                        <li><span style="color:var(--jr-green);font-weight:800;">✓</span><span><strong>適用對象：</strong>持有日本以外護照之外籍旅客（含居留日本者）。</span></li>
+                        <li><span style="color:var(--jr-green);font-weight:800;">✓</span><span><strong>涵蓋新幹線：</strong>東北、秋田、山形新幹線全線（含普通車指定席免費劃位）。</span></li>
+                        <li><span style="color:var(--jr-green);font-weight:800;">✓</span><span><strong>機場與私鐵：</strong>成田特快 N'EX、東京單軌電車（羽田機場）、仙台機場鐵道、伊豆急行全線、青い森鐵道、IGR 岩手銀河鐵道。</span></li>
+                        <li><span style="color:var(--jr-green);font-weight:800;">✓</span><span><strong>東武直通特急：</strong>JR 與東武直通「日光號 / 鬼怒川號」普通車指定席，以及下今市～東武日光/鬼怒川溫泉區間。</span></li>
+                    </ul>
                 </div>
-                <div class="mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-300">
-                    <div class="flex items-start gap-2">
-                        <i data-lucide="user-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                        <span><strong>適用資格：</strong>持有日本以外國家核發護照者（含居留日本之外籍人士；自動售票機取票需 IC 護照與短期停留章）。</span>
+
+                <div class="card pass-card">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                        <div>
+                            <span class="line-badge" style="background:var(--line-hokuriku)">長野・新潟地區</span>
+                            <h2 style="font-size:1.15rem;font-weight:800;margin-top:4px;">JR EAST PASS（長野、新潟地區）</h2>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="pass-price-tag" style="color:var(--line-hokuriku)">¥27,000</div>
+                            <div style="font-size:0.74rem;color:var(--slate-500);">連續 5 天 / 兒童半價</div>
+                        </div>
                     </div>
-                    <div class="flex items-start gap-2">
-                        <i data-lucide="baby" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                        <span><strong>兒童與規定：</strong>未滿 6 歲不佔位幼童免費；6–11 歲適用兒童票。無 Green Car 版本、無學生折扣。</span>
-                    </div>
-                    <div class="flex items-start gap-2">
-                        <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                        <span><strong>使用規則：</strong>必須連續使用（不可跨日拆分）；普通車指定席可免費無限次劃位。</span>
-                    </div>
+                    <ul class="check-list">
+                        <li><span style="color:var(--line-hokuriku);font-weight:800;">✓</span><span><strong>適用對象：</strong>持有日本以外護照之外籍旅客（含居留日本者）。</span></li>
+                        <li><span style="color:var(--line-hokuriku);font-weight:800;">✓</span><span><strong>涵蓋新幹線：</strong>上越新幹線（越後湯澤、GALA湯澤、新潟）、北陸新幹線（東京～輕井澤～長野～上越妙高）。</span></li>
+                        <li><span style="color:var(--line-hokuriku);font-weight:800;">✓</span><span><strong>機場與私鐵：</strong>成田特快 N'EX、東京單軌電車、伊豆急行全線、北越急行全線、越後心動鐵道（直江津～新井）。</span></li>
+                        <li><span style="color:var(--line-hokuriku);font-weight:800;">✓</span><span><strong>直通特急：</strong>JR 與東武直通「日光號 / 鬼怒川號」、中央線特急「梓號 / 甲斐路號」（松本、甲府）。</span></li>
+                    </ul>
                 </div>
             </div>
 
-            <!-- 綠紅雙欄：可搭乘 vs 不可搭乘 -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5">
-                    <div class="flex items-center gap-2 text-emerald-700 font-bold text-base mb-3">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                        </div>
-                        可搭乘鐵道與巴士公司
-                    </div>
-                    <ul class="space-y-2 text-sm text-slate-700">
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>JR 東日本全線</strong>（含新幹線、特急、普通及 BRT 巴士捷運）</span></li>
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>東京單軌電車全線</strong>（羽田機場～濱松町）</span></li>
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>青森鐵道全線</strong>、<strong>IGR 岩手銀河鐵道全線</strong></span></li>
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>仙台機場鐵道全線</strong>、<strong>三陸鐵道全線</strong>、<strong>北越急行線全線</strong></span></li>
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>越後心動鐵道</strong>（僅限直江津～新井區間）</span></li>
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>東武鐵道指定區間：</strong>僅限 JR 直通特急「日光號」「鬼怒川號」「SPACIA 鬼怒川號」普通車指定席（起迄須有一站為 JR 站）；及下今市～東武日光／鬼怒川溫泉間普通與快速列車。</span></li>
-                        <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>適用區域內 JR 巴士</strong>（不含高速巴士及部分路線巴士；青森／八戶～奧入瀨溪流・十和田湖可用）。</span></li>
-                    </ul>
-                </div>
-
-                <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-5">
-                    <div class="flex items-center gap-2 text-rose-700 font-bold text-base mb-3">
-                        <div class="w-8 h-8 rounded-lg bg-rose-100 flex items-center justify-center">
-                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-                        </div>
-                        不可搭乘／須另購車資路段
-                    </div>
-                    <ul class="space-y-2 text-sm text-slate-700">
-                        <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">✕</span><span><strong>東海道新幹線</strong>（東京→名古屋・京都・新大阪屬 JR 東海，完全不可搭乘）</span></li>
-                        <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">✕</span><span><strong>北陸新幹線（上越妙高以西）</strong>：往糸魚川、富山、金澤屬 JR 西日本，不在 PASS 範圍內。</span></li>
-                        <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">✕</span><span><strong>富士急行線（大月以遠）</strong>：搭富士回遊號前往河口湖，大月～河口湖區間須另付車資與特急費。</span></li>
-                        <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">✕</span><span><strong>伊豆急行線（伊東以南）</strong>：搭踊子號前往伊豆急下田，伊東以南須另行補票。</span></li>
-                        <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">✕</span><span><strong>其他私鐵與民營巴士</strong>：如長野電鐵、山交巴士（往藏王／銀山溫泉）、南越後觀光巴士（往清津峽）、各市區地鐵。</span></li>
-                        <li class="flex items-start gap-2"><span class="text-rose-600 font-bold">✕</span><span><strong>升級車廂</strong>：搭乘綠色車廂（Green Car）或 GranClass 須另付特急與車廂差額。</span></li>
-                    </ul>
-                </div>
+            <div class="notice-box">
+                <h3 style="color:#9F1239;font-size:0.95rem;font-weight:800;margin-bottom:8px;">⚠️ 不可搭乘區間與劃位重要提醒</h3>
+                <ul class="check-list" style="margin-top:0;">
+                    <li><span style="color:#E11D48;font-weight:800;">✕</span><span><strong>東海道新幹線（東京～熱海等）</strong>屬 JR 東海營運，完全不可搭乘。</span></li>
+                    <li><span style="color:#E11D48;font-weight:800;">✕</span><span><strong>北海道新幹線（新青森以北）</strong>與<strong>北陸新幹線（上越妙高以西往富山、金澤）</strong>不適用，須另購車票。</span></li>
+                    <li><span style="color:#D97706;font-weight:800;">!</span><span><strong>全車指定席列車：</strong>はやぶさ（隼號）、こまち（小町號）、つばさ（翼號）、かがやき（光輝號）、成田特快 N'EX 均須提前免費劃位。</span></li>
+                </ul>
             </div>
 
             <!-- 互動回本試算器 -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+            <div class="card calc-box">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                            <i data-lucide="calculator" class="w-5 h-5 text-jr-green"></i>
-                            互動回本試算器
-                        </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">選擇預計前往的車站或套用一鍵行程，立即估算單程／來回車資與省下金額</p>
+                        <h3 style="font-size:1.1rem;font-weight:800;">🧮 JR EAST PASS 互動回本試算器</h3>
+                        <p style="font-size:0.8rem;color:var(--slate-500);">點選一鍵範本或自由增減乘車區間，即時計算是否回本與省下金額</p>
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="applyPreset('tohoku')" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition-all">經典東北 5 日</button>
-                        <button onclick="applyPreset('nagano')" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 text-xs font-semibold transition-all">長野新潟 5 日</button>
-                        <button onclick="clearCalculator()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold transition-all">清空</button>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <select id="calc-pass-select" class="select-input" onchange="onPassTypeChange()">
+                            <option value="30000">東北地區 (¥30,000)</option>
+                            <option value="27000">長野・新潟地區 (¥27,000)</option>
+                        </select>
+                        <div style="display:flex;align-items:center;gap:4px;font-size:0.8rem;color:var(--slate-600);">
+                            票價參考 ¥
+                            <input type="number" id="calc-pass-price" value="30000" step="500" style="width:90px;padding:6px 8px;border:1px solid var(--slate-200);border-radius:8px;font-weight:700;" oninput="renderCalculator()">
+                        </div>
                     </div>
                 </div>
 
-                <!-- 試算結果進度條卡片 -->
-                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 mb-6">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                <!-- 一鍵行程範本 -->
+                <div class="chip-group" style="margin-bottom:16px;">
+                    <button class="chip" onclick="applyPreset('tohoku5')">🚄 東北經典 5 日（東京→秋田→角館→盛岡→銀山溫泉→東京）</button>
+                    <button class="chip" onclick="applyPreset('sendai5')">♨️ 仙台山形藏王 5 日</button>
+                    <button class="chip" onclick="applyPreset('nagano5')">⛷️ 輕井澤＋越後湯澤＋長野 5 日</button>
+                    <button class="chip" onclick="clearCalcSegments()">清空區間</button>
+                </div>
+
+                <!-- 試算結果區 -->
+                <div style="background:var(--bg-page);border:1px solid var(--slate-200);border-radius:14px;padding:16px;margin-bottom:16px;">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px;">
                         <div>
-                            <div class="text-xs text-slate-500 font-medium">預估原價總車資（參考）</div>
-                            <div class="text-3xl font-black text-slate-900 mt-1" id="calc-total">¥0</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5" id="calc-count">已選 0 個目的地</div>
+                            <div style="font-size:0.78rem;color:var(--slate-500);font-weight:600;">預估一般指定席總車資</div>
+                            <div id="calc-total-fare" style="font-size:1.85rem;font-weight:900;color:var(--slate-900);">¥0</div>
                         </div>
-                        <div class="space-y-3">
-                            <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span class="font-semibold text-slate-700">對比 5 日券 (¥35,000)</span>
-                                    <span id="calc-diff-5" class="font-bold text-slate-500">尚未回本</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                                    <div id="calc-bar-5" class="h-full bg-jr-green transition-all duration-500" style="width: 0%"></div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span class="font-semibold text-slate-700">對比 10 日券 (¥50,000)</span>
-                                    <span id="calc-diff-10" class="font-bold text-slate-500">尚未回本</span>
-                                </div>
-                                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                                    <div id="calc-bar-10" class="h-full bg-sky-600 transition-all duration-500" style="width: 0%"></div>
-                                </div>
-                            </div>
+                        <div style="text-align:right;">
+                            <div id="calc-status-badge" style="font-size:0.85rem;font-weight:800;color:var(--jr-green);">尚未回本</div>
+                            <div id="calc-percent-text" style="font-size:0.78rem;color:var(--slate-500);">回本進度 0%</div>
                         </div>
-                        <div class="text-center md:text-right">
-                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600" id="calc-badge">請勾選下方車站</span>
-                            <p class="text-[11px] text-slate-400 mt-1.5">＊票價為從東京出發單程指定席參考值，實際請以 JR 官方為準</p>
-                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="calc-progress-bar" style="width:0%"></div>
                     </div>
                 </div>
 
-                <!-- 勾選車站清單 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="calc-stations-grid">
-                    <!-- JS 動態生成 -->
+                <!-- 新增區間工具列 -->
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                    <select id="calc-add-select" class="select-input" style="flex:1;min-width:240px;"></select>
+                    <button class="btn btn-primary" onclick="addSelectedSegment()">＋ 加入行程區間</button>
                 </div>
+
+                <!-- 已選區間清單 -->
+                <div id="calc-segments-list" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
         </section>
 
         <!-- =========================================
-             分頁 3：可搭乘車種與觀光列車
+             TAB 3: 可搭乘車種圖鑑
              ========================================= -->
-        <section id="tab-trains" class="tab-content hidden fade-in space-y-5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="train-filters">
-                    <button onclick="filterTrains('all')" data-type="all" class="train-filter-btn bg-jr-dark text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">全部車種</button>
-                    <button onclick="filterTrains('shinkansen')" data-type="shinkansen" class="train-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">新幹線</button>
-                    <button onclick="filterTrains('express')" data-type="express" class="train-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">特急與機場快線</button>
-                    <button onclick="filterTrains('joyful')" data-type="joyful" class="train-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap">JR 觀光愉快列車</button>
+        <section id="tab-trains" class="tab-panel">
+            <div class="card filter-bar">
+                <div class="chip-group" id="train-cat-chips">
+                    <button class="chip active" data-cat="all" onclick="filterTrains('all')">全部車種</button>
+                    <button class="chip" data-cat="shinkansen" onclick="filterTrains('shinkansen')">新幹線</button>
+                    <button class="chip" data-cat="limited" onclick="filterTrains('limited')">在來線特急</button>
+                    <button class="chip" data-cat="airport" onclick="filterTrains('airport')">機場與直通列車</button>
+                    <button class="chip" data-cat="joyful" onclick="filterTrains('joyful')">觀光愉快列車 Joyful Trains</button>
                 </div>
-                <div class="text-xs text-slate-500 flex items-center gap-1.5">
-                    <i data-lucide="info" class="w-4 h-4 text-jr-green shrink-0"></i>
-                    <span>普通車指定席可於官網、售票機或窗口免費劃位</span>
-                </div>
+                <span style="font-size:0.8rem;color:var(--slate-500);">持 PASS 可免費預約普通車指定席</span>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="trains-grid">
-                <!-- JS 動態生成 -->
-            </div>
+            <div class="grid-3" id="trains-grid"></div>
         </section>
 
         <!-- =========================================
-             分頁 4：各站新幹線時間對照
+             TAB 4: 新幹線時間對照表
              ========================================= -->
-        <section id="tab-times" class="tab-content hidden fade-in space-y-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-sm">
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="times-line-filter" onchange="renderTimesTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-jr-green/40">
+        <section id="tab-times" class="tab-panel">
+            <!-- 站間乘車時間查詢 -->
+            <div class="lookup-box">
+                <div style="font-weight:800;font-size:0.98rem;color:var(--slate-900);">🔎 站間乘車時間快速估算（起迄站查詢）</div>
+                <div class="lookup-controls">
+                    <select id="lookup-from" class="select-input" onchange="updateStationLookup()"></select>
+                    <span style="font-weight:800;color:var(--slate-500);">→</span>
+                    <select id="lookup-to" class="select-input" onchange="updateStationLookup()"></select>
+                    <div id="lookup-result" style="font-size:0.88rem;font-weight:700;color:var(--jr-green);padding:6px 12px;background:var(--white);border-radius:10px;border:1px solid var(--slate-200);"></div>
+                </div>
+            </div>
+
+            <div class="card filter-bar">
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                    <select id="times-line-filter" class="select-input" onchange="renderTimesTable()">
                         <option value="all">全部路線</option>
                         <option value="tohoku">東北新幹線</option>
                         <option value="akita">秋田新幹線</option>
                         <option value="yamagata">山形新幹線</option>
                         <option value="joetsu">上越新幹線</option>
                         <option value="hokuriku">北陸新幹線</option>
-                        <option value="airport">機場線</option>
+                        <option value="airport">機場與近郊</option>
                     </select>
-                    <select id="times-sort" onchange="renderTimesTable()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-jr-green/40">
-                        <option value="time-asc">最快時間：由短到長</option>
-                        <option value="time-desc">最快時間：由長到短</option>
-                        <option value="fare-desc">參考車資：由高到低</option>
-                        <option value="fare-asc">參考車資：由低到高</option>
+                    <select id="times-sort" class="select-input" onchange="renderTimesTable()">
+                        <option value="time-asc">乘車時間：快 → 慢</option>
+                        <option value="time-desc">乘車時間：慢 → 快</option>
+                        <option value="fare-desc">參考票價：高 → 低</option>
+                        <option value="fare-asc">參考票價：低 → 高</option>
                     </select>
                 </div>
-                <div class="relative w-full md:w-64">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="times-search" oninput="renderTimesTable()" placeholder="搜尋車站名稱..." class="w-full pl-9 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-jr-green/40">
-                </div>
+                <span style="font-size:0.78rem;color:var(--slate-500);">基準起點：東京站出發最速參考時間</span>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[780px]">
-                        <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
-                                <th class="py-3 px-4">車站名稱</th>
-                                <th class="py-3 px-4">所屬路線</th>
-                                <th class="py-3 px-4 w-56">從東京出發最快時間</th>
-                                <th class="py-3 px-4">常見區間與列車</th>
-                                <th class="py-3 px-4 text-right">單程參考票價</th>
-                                <th class="py-3 px-4 text-center">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody id="times-table-body" class="divide-y divide-slate-100 text-sm">
-                            <!-- JS 動態生成 -->
-                        </tbody>
-                    </table>
-                </div>
-                <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 text-[11px] text-slate-500">
-                    註：標示「約」的票價與時間為截至 2026 年公開資料之參考值，實際時刻與票價依 JR 東日本官方最新公告為準。
-                </div>
+            <div class="card table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>車站名稱</th>
+                            <th>所屬路線</th>
+                            <th style="width:240px;">東京出發最速時間</th>
+                            <th>代表車種</th>
+                            <th style="text-align:right;">單程指定席參考</th>
+                            <th style="text-align:center;">地圖定位</th>
+                        </tr>
+                    </thead>
+                    <tbody id="times-tbody"></tbody>
+                </table>
             </div>
         </section>
 
         <!-- =========================================
-             分頁 5：周邊景點探索
+             TAB 5: 車站周邊景點探索
              ========================================= -->
-        <section id="tab-attractions" class="tab-content hidden fade-in space-y-5">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-2 shadow-sm" id="attraction-filters">
-                <button onclick="filterAttractions('all')" data-tag="all" class="attr-filter-btn bg-jr-dark text-white px-3 py-1.5 rounded-full text-xs font-semibold">全部景點</button>
-                <button onclick="filterAttractions('文化歷史')" data-tag="文化歷史" class="attr-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold">文化歷史</button>
-                <button onclick="filterAttractions('自然絕景')" data-tag="自然絕景" class="attr-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold">自然絕景</button>
-                <button onclick="filterAttractions('溫泉放鬆')" data-tag="溫泉放鬆" class="attr-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold">溫泉放鬆</button>
-                <button onclick="filterAttractions('冬季滑雪')" data-tag="冬季滑雪" class="attr-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold">冬季滑雪</button>
-                <button onclick="filterAttractions('美食購物')" data-tag="美食購物" class="attr-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold">美食購物</button>
-                <button onclick="filterAttractions('free-only')" data-tag="free-only" class="attr-filter-btn bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 px-3 py-1.5 rounded-full text-xs font-semibold">✓ PASS 完全免費轉乘</button>
+        <section id="tab-attractions" class="tab-panel">
+            <div class="card filter-bar">
+                <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+                    <div class="chip-group" id="attr-region-chips">
+                        <button class="chip active" data-region="all" onclick="setAttrRegion('all')">全部地區</button>
+                        <button class="chip" data-region="東北" onclick="setAttrRegion('東北')">東北</button>
+                        <button class="chip" data-region="秋田山形" onclick="setAttrRegion('秋田山形')">秋田山形</button>
+                        <button class="chip" data-region="上越北陸" onclick="setAttrRegion('上越北陸')">上越北陸</button>
+                        <button class="chip" data-region="首都圈近郊" onclick="setAttrRegion('首都圈近郊')">首都圈近郊</button>
+                    </div>
+                    <div class="chip-group" id="attr-cat-chips">
+                        <button class="chip active" data-cat="all" onclick="setAttrCat('all')">全部主題</button>
+                        <button class="chip" data-cat="溫泉秘境" onclick="setAttrCat('溫泉秘境')">♨️ 溫泉秘境</button>
+                        <button class="chip" data-cat="歷史文化" onclick="setAttrCat('歷史文化')">🏯 歷史文化</button>
+                        <button class="chip" data-cat="自然絕景" onclick="setAttrCat('自然絕景')">🌲 自然絕景</button>
+                        <button class="chip" data-cat="美食名物" onclick="setAttrCat('美食名物')">🍜 美食名物</button>
+                        <button class="chip" data-cat="冬季雪景" onclick="setAttrCat('冬季雪景')">❄️ 冬季雪景</button>
+                    </div>
+                </div>
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="attractions-grid">
-                <!-- JS 動態生成 -->
-            </div>
+            <div class="grid-3" id="attractions-grid"></div>
         </section>
 
     </main>
 
-    <!-- 頁尾 -->
-    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <div>JR EAST PASS 2026 互動攻略指南 ・ 資料基準日：2026/3/14 整合改版</div>
-            <div>地圖圖磚 © OpenStreetMap / CARTO ・ Google 地圖連結與預覽為即時外部服務</div>
+    <footer>
+        <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+            <div>JR EAST PASS 互動全攻略 ・ 票價與時刻為公開參考值，實際請以 JR 東日本官方公告為準</div>
+            <div>Powered by Google Maps JavaScript API</div>
         </div>
     </footer>
 
+    <!-- API Key 設定視窗 -->
+    <div class="modal-backdrop" id="api-modal">
+        <div class="modal-card">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:6px;">Google Maps API Key 設定</h3>
+            <p style="font-size:0.8rem;color:var(--slate-600);margin-bottom:12px;">
+                目前已預設載入你的 API Key。若日後在 Google Cloud Console 更換新金鑰，可在此更新（儲存在本機瀏覽器 localStorage）。
+            </p>
+            <input type="text" id="api-key-input" class="search-input" style="width:100%;margin-bottom:14px;" placeholder="輸入 Google Maps API Key">
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button class="btn btn-outline" onclick="resetApiKey()">恢復預設</button>
+                <button class="btn btn-outline" onclick="closeApiModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveApiKey()">儲存並重新載入</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
     <script>
         // ==========================================
-        // 1. 完整核心資料：28 座車站清單
+        // 1. Google Maps API Key 設定
         // ==========================================
-        const LINE_COLORS = {
-            tohoku: '#008C32',
-            akita: '#E6005C',
-            yamagata: '#F07D00',
-            joetsu: '#F15A64',
-            hokuriku: '#005BAC',
-            airport: '#0284C7'
-        };
+        const DEFAULT_GOOGLE_MAPS_API_KEY = 'AIzaSyDLsXS-48x3qick-Y1lokMN9XcEo-FKH_s';
+        const STORAGE_API_KEY = 'jr_east_pass_gmap_api_key';
 
-        const LINE_NAMES = {
-            tohoku: '東北新幹線',
-            akita: '秋田新幹線',
-            yamagata: '山形新幹線',
-            joetsu: '上越新幹線',
-            hokuriku: '北陸新幹線',
-            airport: '機場線'
+        function getActiveApiKey() {
+            try {
+                return localStorage.getItem(STORAGE_API_KEY) || DEFAULT_GOOGLE_MAPS_API_KEY;
+            } catch (e) {
+                return DEFAULT_GOOGLE_MAPS_API_KEY;
+            }
+        }
+
+        // ==========================================
+        // 2. 核心資料：路線、26 座車站、車種、景點
+        // ==========================================
+        const LINE_META = {
+            tohoku:   { name: '東北新幹線', color: '#008C45' },
+            akita:    { name: '秋田新幹線', color: '#E6005C' },
+            yamagata: { name: '山形新幹線', color: '#F39800' },
+            joetsu:   { name: '上越新幹線', color: '#F05A7E' },
+            hokuriku: { name: '北陸新幹線', color: '#0072BC' },
+            airport:  { name: '機場與近郊', color: '#6366F1' }
         };
 
         const STATIONS = [
-            {
-                id: 'tokyo', name: '東京', en: 'Tokyo', lat: 35.6812, lng: 139.7671,
-                lines: ['tohoku', 'joetsu', 'hokuriku', 'airport'],
-                minTime: 0, timeText: '起點 0 分', train: '全線出發起點', fare: 0,
-                warning: '',
-                attractions: [
-                    { name: '丸之內車站建築', desc: '百年紅磚復古站舍與皇居外苑散策', pass: true, tags: ['文化歷史'] },
-                    { name: '秋葉原・新宿・橫濱', desc: 'JR 山手線・京濱東北線樞紐直達', pass: true, tags: ['美食購物'] }
-                ]
-            },
-            {
-                id: 'narita', name: '成田機場', en: 'Narita Airport', lat: 35.7719, lng: 140.3929,
-                lines: ['airport'],
-                minTime: 53, timeText: '約 53 分（至東京站）', train: "成田特快 N'EX", fare: 3070,
-                warning: '全車指定席，需提前劃位並預留入境兌票時間',
-                attractions: [
-                    { name: '成田特快直達市區', desc: '免轉車直達東京、品川、新宿、橫濱', pass: true, tags: ['美食購物'] }
-                ]
-            },
-            {
-                id: 'haneda', name: '羽田機場', en: 'Haneda Airport', lat: 35.5494, lng: 139.7798,
-                lines: ['airport'],
-                minTime: 23, timeText: '約 23–30 分（經濱松町）', train: '東京單軌電車', fare: 660,
-                warning: '',
-                attractions: [
-                    { name: '東京灣單軌海景', desc: '全線免費搭乘，沿途欣賞東京灣岸風光', pass: true, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'omiya', name: '大宮', en: 'Omiya', lat: 35.9063, lng: 139.6240,
-                lines: ['tohoku', 'joetsu', 'hokuriku'],
-                minTime: 21, timeText: '最快約 21 分', train: '各線新幹線', fare: 2110,
-                warning: '',
-                attractions: [
-                    { name: '埼玉鐵道博物館', desc: '轉乘埼玉新都市交通 1 站即達（私鐵另購）', pass: false, tags: ['文化歷史'] }
-                ]
-            },
-            {
-                id: 'takasaki', name: '高崎', en: 'Takasaki', lat: 36.3224, lng: 139.0127,
-                lines: ['joetsu', 'hokuriku'],
-                minTime: 46, timeText: '最快約 46 分', train: 'とき / はくたか / あさま', fare: 4490,
-                warning: '',
-                attractions: [
-                    { name: '高崎達摩文化・SL 群馬', desc: '上越與北陸分歧站，可轉乘蒸汽火車 SL 群馬', pass: true, tags: ['文化歷史'] }
-                ]
-            },
-            {
-                id: 'utsunomiya', name: '宇都宮', en: 'Utsunomiya', lat: 36.5591, lng: 139.8980,
-                lines: ['tohoku', 'airport'],
-                minTime: 47, timeText: '47–59 分', train: 'やまびこ / なすの', fare: 4600,
-                warning: '',
-                attractions: [
-                    { name: '日光東照宮', desc: '轉 JR 日光線，或從新宿搭東武直通特急日光號', pass: true, tags: ['文化歷史', '自然絕景'] },
-                    { name: '宇都宮餃子館', desc: '車站周邊數十間知名餃子名店', pass: true, tags: ['美食購物'] }
-                ]
-            },
-            {
-                id: 'koriyama', name: '郡山', en: 'Koriyama', lat: 37.3982, lng: 140.3885,
-                lines: ['tohoku'],
-                minTime: 76, timeText: '最快 76 分（76–103 分）', train: 'やまびこ', fare: 7920,
-                warning: '',
-                attractions: [
-                    { name: '會津若松鶴城', desc: '轉乘 JR 磐越西線前往', pass: true, tags: ['文化歷史'] },
-                    { name: '豬苗代湖・五色沼', desc: 'JR 磐越西線至豬苗代再轉巴士（巴士另購）', pass: false, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'fukushima', name: '福島', en: 'Fukushima', lat: 37.7540, lng: 140.4590,
-                lines: ['tohoku', 'yamagata'],
-                minTime: 78, timeText: '最快 78 分（つばさ 90–93 分）', train: 'やまびこ / つばさ', fare: 8800,
-                warning: '東北與山形新幹線分離／併結重要車站',
-                attractions: [
-                    { name: '花見山公園與飯坂溫泉', desc: '春季賞花聖地與歷史溫泉鄉', pass: false, tags: ['自然絕景', '溫泉放鬆'] }
-                ]
-            },
-            {
-                id: 'sendai', name: '仙台', en: 'Sendai', lat: 38.2601, lng: 140.8824,
-                lines: ['tohoku'],
-                minTime: 90, timeText: 'はやぶさ 90–98 分（やまびこ 106–144 分）', train: 'はやぶさ / やまびこ', fare: 11800,
-                warning: 'はやぶさ號為全車指定席',
-                attractions: [
-                    { name: '日本三景・松島海岸', desc: '轉乘 JR 仙石線約 40 分鐘即達', pass: true, tags: ['自然絕景'] },
-                    { name: '仙台炭烤牛舌・商店街', desc: '仙台站牛舌通與周邊商圈美食', pass: true, tags: ['美食購物'] },
-                    { name: '白石藏王狐狸村', desc: '往南搭新幹線至白石藏王站再轉計程車（另購）', pass: false, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'ichinoseki', name: '一ノ関', en: 'Ichinoseki', lat: 38.9267, lng: 141.1384,
-                lines: ['tohoku'],
-                minTime: 113, timeText: 'はやぶさ最快 113 分（やまびこ約 150 分）', train: 'はやぶさ / やまびこ', fare: 14210,
-                warning: '',
-                attractions: [
-                    { name: '猊鼻溪遊船', desc: '轉 JR 大船渡線至猊鼻溪站步行約 430 公尺（船票另購）', pass: true, tags: ['自然絕景'] },
-                    { name: '平泉中尊寺金色堂', desc: '轉 JR 東北本線至平泉站，世界文化遺產', pass: true, tags: ['文化歷史'] }
-                ]
-            },
-            {
-                id: 'morioka', name: '盛岡', en: 'Morioka', lat: 39.7016, lng: 141.1361,
-                lines: ['tohoku', 'akita'],
-                minTime: 130, timeText: 'はやぶさ 130–174 分', train: 'はやぶさ / こまち', fare: 15000,
-                warning: '東北與秋田新幹線分歧站，續往青森可搭 IGR',
-                attractions: [
-                    { name: '盛岡冷麵・一口蕎麥麵', desc: '盛岡站前即可體驗三大麵食文化', pass: true, tags: ['美食購物'] },
-                    { name: '小岩井農場', desc: '轉搭路線巴士前往（巴士另購）', pass: false, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'hachinohe', name: '八戶', en: 'Hachinohe', lat: 40.5091, lng: 141.4307,
-                lines: ['tohoku'],
-                minTime: 164, timeText: 'はやぶさ最快 164 分（平均 169 分）', train: 'はやぶさ', fare: 16830,
-                warning: '',
-                attractions: [
-                    { name: '奧入瀨溪流與十和田湖', desc: '搭乘 JR 巴士免另付車資直達絕景', pass: true, tags: ['自然絕景'] },
-                    { name: '八食中心海鮮市場', desc: '站前巴士前往（另購）享用炭烤海鮮', pass: false, tags: ['美食購物'] }
-                ]
-            },
-            {
-                id: 'shin-aomori', name: '新青森', en: 'Shin-Aomori', lat: 40.8275, lng: 140.6934,
-                lines: ['tohoku'],
-                minTime: 180, timeText: 'はやぶさ 180–205 分（最快 3 小時）', train: 'はやぶさ', fare: 18300,
-                warning: '東北新幹線終點站（北上北海道新幹線不適用）',
-                attractions: [
-                    { name: '青森睡魔文化・海灣', desc: '轉奧羽本線 1 站至青森站步行即達', pass: true, tags: ['文化歷史'] },
-                    { name: '弘前城', desc: '轉 JR 奧羽本線前往日本賞櫻名所', pass: true, tags: ['文化歷史', '自然絕景'] },
-                    { name: '奧入瀨溪流（JR 巴士）', desc: '由青森站搭 JR 巴士免費往返', pass: true, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'yonezawa', name: '米沢', en: 'Yonezawa', lat: 37.9096, lng: 140.1282,
-                lines: ['yamagata'],
-                minTime: 127, timeText: '約 127 分（2 小時 7 分）', train: 'つばさ', fare: 10750,
-                warning: '',
-                attractions: [
-                    { name: '米澤牛料理・上杉神社', desc: '日本三大和牛發源地與戰國名將城下町', pass: true, tags: ['美食購物', '文化歷史'] }
-                ]
-            },
-            {
-                id: 'yamagata', name: '山形', en: 'Yamagata', lat: 38.2486, lng: 140.3276,
-                lines: ['yamagata'],
-                minTime: 141, timeText: '最快 141 分（一般約 160 分）', train: 'つばさ', fare: 11670,
-                warning: '',
-                attractions: [
-                    { name: '藏王溫泉與冬季樹冰', desc: '轉山交巴士前往（巴士不含在 PASS 內）', pass: false, tags: ['溫泉放鬆', '冬季滑雪', '自然絕景'] },
-                    { name: '山形霞城公園', desc: '車站步行約 10 分鐘賞櫻名所', pass: true, tags: ['文化歷史'] }
-                ]
-            },
-            {
-                id: 'oishida', name: '大石田', en: 'Oishida', lat: 38.5944, lng: 140.3765,
-                lines: ['yamagata'],
-                minTime: 196, timeText: '約 196 分（3 小時 16 分）', train: 'つばさ', fare: 12780,
-                warning: '銀山溫泉冬季交通管制，建議提前確認巴士班次',
-                attractions: [
-                    { name: '銀山溫泉大正浪漫老街', desc: '轉搭路線巴士約 40 分（巴士另購）', pass: false, tags: ['溫泉放鬆', '文化歷史'] }
-                ]
-            },
-            {
-                id: 'shinjo', name: '新庄', en: 'Shinjo', lat: 38.7623, lng: 140.3056,
-                lines: ['yamagata'],
-                minTime: 187, timeText: '最快 187 分（一般約 211 分）', train: 'つばさ', fare: 13330,
-                warning: '山形新幹線終點站',
-                attractions: [
-                    { name: '最上川遊船玄關', desc: '轉 JR 陸羽西線至古口站步行約 5 分（船票另購）', pass: true, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'tazawako', name: '田澤湖', en: 'Tazawako', lat: 39.7003, lng: 140.7224,
-                lines: ['akita'],
-                minTime: 167, timeText: 'こまち最快約 167 分', train: 'こまち（全車指定席）', fare: 17160,
-                warning: 'こまち號為全車指定席',
-                attractions: [
-                    { name: '田澤湖・乳頭溫泉鄉', desc: '日本最深湖泊與秘境溫泉，轉羽後交通巴士（另購）', pass: false, tags: ['溫泉放鬆', '自然絕景'] }
-                ]
-            },
-            {
-                id: 'kakunodate', name: '角館', en: 'Kakunodate', lat: 39.5916, lng: 140.5712,
-                lines: ['akita'],
-                minTime: 179, timeText: 'こまち最快 179 分', train: 'こまち（全車指定席）', fare: 17460,
-                warning: '',
-                attractions: [
-                    { name: '角館武家屋敷通', desc: '陸奧小京都，車站步行約 15–20 分鐘', pass: true, tags: ['文化歷史'] },
-                    { name: '抱返溪谷賞楓', desc: '秋季絕美峽谷步道', pass: false, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'akita', name: '秋田', en: 'Akita', lat: 39.7171, lng: 140.1296,
-                lines: ['akita'],
-                minTime: 217, timeText: 'こまち最快約 217 分（平均 230 分）', train: 'こまち（全車指定席）', fare: 18700,
-                warning: '秋田新幹線終點站',
-                attractions: [
-                    { name: '五能線 Resort 白神號', desc: '南端起點，沿日本海絕景鐵道行駛至青森', pass: true, tags: ['自然絕景'] },
-                    { name: '男鹿半島生剝鬼文化', desc: '轉 JR 男鹿線體驗傳統民俗文化', pass: true, tags: ['文化歷史'] }
-                ]
-            },
-            {
-                id: 'karuizawa', name: '輕井澤', en: 'Karuizawa', lat: 36.3426, lng: 138.6352,
-                lines: ['hokuriku'],
-                minTime: 60, timeText: 'はくたか最快 60 分（あさま 63–78 分）', train: 'はくたか / あさま', fare: 6130,
-                warning: '',
-                attractions: [
-                    { name: '輕井澤王子購物廣場', desc: '車站南口直通，超大型景觀 Outlet', pass: true, tags: ['美食購物'] },
-                    { name: '舊輕井澤銀座通・滑雪場', desc: '森林度假勝地與冬季滑雪場', pass: true, tags: ['自然絕景', '冬季滑雪'] }
-                ]
-            },
-            {
-                id: 'ueda', name: '上田', en: 'Ueda', lat: 36.3963, lng: 138.2496,
-                lines: ['hokuriku'],
-                minTime: 72, timeText: '最快約 72–80 分', train: 'はくたか / あさま', fare: 6370,
-                warning: '',
-                attractions: [
-                    { name: '真田氏上田城跡公園', desc: '車站步行約 12 分鐘，戰國歷史名城', pass: true, tags: ['文化歷史'] },
-                    { name: '別所溫泉門戶', desc: '轉乘上田電鐵別所線前往（私鐵另購）', pass: false, tags: ['溫泉放鬆'] }
-                ]
-            },
-            {
-                id: 'nagano', name: '長野', en: 'Nagano', lat: 36.6431, lng: 138.1886,
-                lines: ['hokuriku'],
-                minTime: 79, timeText: 'かがやき最快 79 分（79–109 分）', train: 'かがやき / はくたか / あさま', fare: 8450,
-                warning: 'かがやき號為全車指定席',
-                attractions: [
-                    { name: '國寶松本城', desc: '轉 JR 篠ノ井線免費直達松本', pass: true, tags: ['文化歷史'] },
-                    { name: '善光寺', desc: '千年古寺表參道，車站搭乘巴士即達（另購）', pass: false, tags: ['文化歷史'] },
-                    { name: '地獄谷野猿公苑', desc: '雪猴泡溫泉奇景，須另購長野電鐵＋巴士', pass: false, tags: ['自然絕景', '溫泉放鬆'] }
-                ]
-            },
-            {
-                id: 'joetsumyoko', name: '上越妙高', en: 'Joetsumyoko', lat: 37.0813, lng: 138.2484,
-                lines: ['hokuriku'],
-                minTime: 109, timeText: '最快 109 分（1 小時 49 分）', train: 'はくたか', fare: 9660,
-                warning: '⚠️ JR 東日本北陸新幹線邊界站！續往富山、金澤屬 JR 西日本，不在 PASS 範圍內。',
-                attractions: [
-                    { name: '妙高高原滑雪場', desc: '轉搭越後心動鐵道（往妙高高原須留意新井以南額外車資）', pass: false, tags: ['冬季滑雪', '自然絕景'] }
-                ]
-            },
-            {
-                id: 'echigo-yuzawa', name: '越後湯澤', en: 'Echigo-Yuzawa', lat: 36.9355, lng: 138.8096,
-                lines: ['joetsu'],
-                minTime: 66, timeText: 'とき最快 66 分（たにがわ 74 分起）', train: 'とき / たにがわ', fare: 7300,
-                warning: '',
-                attractions: [
-                    { name: '越後清酒博物館 Ponshu-kan', desc: '車站內即可品飲超過百款新潟地酒', pass: true, tags: ['美食購物'] },
-                    { name: '清津峽溪谷隧道', desc: '轉南越後觀光巴士（不含在 PASS 內）', pass: false, tags: ['自然絕景'] }
-                ]
-            },
-            {
-                id: 'gala-yuzawa', name: 'GALA湯澤', en: 'GALA Yuzawa', lat: 36.9522, lng: 138.8002,
-                lines: ['joetsu'],
-                minTime: 71, timeText: '最快約 71 分', train: 'たにがわ', fare: 7300,
-                warning: '❄️ 季節支線：僅冬季至春季營業（2026–27 滑雪季開放期間為 2026/12/19–2027/5/5）',
-                attractions: [
-                    { name: 'GALA 湯澤滑雪場', desc: '新幹線出閘口即直達滑雪中心櫃檯', pass: true, tags: ['冬季滑雪'] }
-                ]
-            },
-            {
-                id: 'nagaoka', name: '長岡', en: 'Nagaoka', lat: 37.4479, lng: 138.8537,
-                lines: ['joetsu'],
-                minTime: 82, timeText: '最快約 82–87 分', train: 'とき', fare: 8800,
-                warning: '',
-                attractions: [
-                    { name: '長岡煙火文化與清酒街區', desc: '日本三大煙火故鄉與雪國美食產區', pass: true, tags: ['文化歷史', '美食購物'] }
-                ]
-            },
-            {
-                id: 'niigata', name: '新潟', en: 'Niigata', lat: 37.9122, lng: 139.0617,
-                lines: ['joetsu'],
-                minTime: 89, timeText: 'とき最快 89 分（1 小時 29 分）', train: 'とき', fare: 10760,
-                warning: '上越新幹線終點站',
-                attractions: [
-                    { name: '海里號 (KAIRI) 觀光列車', desc: '行駛新潟～酒田，飽覽日本海與美食', pass: true, tags: ['自然絕景', '美食購物'] },
-                    { name: '新潟歷史博物館 Minatopia', desc: '港都歷史文化與佐渡島渡輪玄關', pass: true, tags: ['文化歷史'] }
-                ]
-            }
+            { id: 'tokyo', name: '東京', jp: '東京駅', lat: 35.6812, lng: 139.7671, lines: ['tohoku','joetsu','hokuriku','airport'], time: 0, train: '全線起點', fare: 0,
+              eligible: 'はやぶさ、こまち、つばさ、とき、かがやき、N\'EX',
+              attractions: [{ name: '丸之內紅磚車站・皇居外苑', access: '步行 1–10 分', desc: '百年復古車站與東京玄關商圈。' }] },
+            { id: 'ueno', name: '上野', jp: '上野駅', lat: 35.7141, lng: 139.7774, lines: ['tohoku','joetsu','hokuriku'], time: 6, train: '各線新幹線', fare: 1870,
+              eligible: 'はやぶさ、やまびこ、とき、はくたか',
+              attractions: [{ name: '上野恩賜公園・阿美橫丁', access: '步行 3 分', desc: '賞櫻名所、美術館群與熱鬧藥妝美食街。' }] },
+            { id: 'omiya', name: '大宮', jp: '大宮駅', lat: 35.9063, lng: 139.6240, lines: ['tohoku','joetsu','hokuriku'], time: 24, train: '各線新幹線', fare: 2110,
+              eligible: '東北、上越、北陸各線新幹線',
+              attractions: [{ name: '埼玉鐵道博物館', access: '轉乘新都市交通 1 站', desc: '日本最大規模鐵道迷必訪博物館。' }] },
+            { id: 'utsunomiya', name: '宇都宮', jp: '宇都宮駅', lat: 36.5591, lng: 139.8980, lines: ['tohoku'], time: 49, train: 'やまびこ / なすの', fare: 4600,
+              eligible: 'やまびこ、なすの、JR日光線',
+              attractions: [{ name: '宇都宮餃子街', access: '站前步行 3 分', desc: '日本知名餃子聖地，車站周邊名店林立。' }] },
+            { id: 'koriyama', name: '郡山', jp: '郡山駅', lat: 37.3982, lng: 140.3885, lines: ['tohoku'], time: 77, train: 'やまびこ', fare: 7920,
+              eligible: 'やまびこ、磐越西線',
+              attractions: [{ name: '會津若松鶴城・豬苗代湖', access: '轉 JR 磐越西線約 40–65 分', desc: '福島歷史名城與四季湖光山色。' }] },
+            { id: 'fukushima', name: '福島', jp: '福島駅', lat: 37.7540, lng: 140.4590, lines: ['tohoku','yamagata'], time: 87, train: 'やまびこ / つばさ', fare: 8800,
+              eligible: 'やまびこ、つばさ（併結/分離站）',
+              attractions: [{ name: '飯坂溫泉・花見山公園', access: '轉搭電車或巴士 20 分', desc: '東北三大古湯與春季賞花秘境。' }] },
+            { id: 'sendai', name: '仙台', jp: '仙台駅', lat: 38.2601, lng: 140.8824, lines: ['tohoku'], time: 91, train: 'はやぶさ', fare: 11410,
+              eligible: 'はやぶさ、やまびこ、仙石線、仙台機場鐵道',
+              attractions: [
+                  { name: '日本三景・松島海岸', access: '轉 JR 仙石線約 40 分', desc: '搭遊覽船飽覽海灣 260 座奇岩島嶼。' },
+                  { name: '仙台牛舌通與商店街', access: '站內 3 樓即達', desc: '炭烤厚切牛舌、毛豆泥奶昔必吃。' }
+              ] },
+            { id: 'ichinoseki', name: '一之關', jp: '一ノ関駅', lat: 38.9267, lng: 141.1384, lines: ['tohoku'], time: 119, train: 'はやぶさ / やまびこ', fare: 14210,
+              eligible: 'はやぶさ、やまびこ、大船渡線',
+              attractions: [
+                  { name: '平泉中尊寺金色堂', access: '轉 JR 東北本線 8 分至平泉', desc: '世界文化遺產，奧州藤原氏黃金文化。' },
+                  { name: '猊鼻溪遊船', access: '轉 JR 大船渡線 30 分', desc: '船夫哼唱民謠穿梭百米峽谷。' }
+              ] },
+            { id: 'morioka', name: '盛岡', jp: '盛岡駅', lat: 39.7016, lng: 141.1361, lines: ['tohoku','akita'], time: 131, train: 'はやぶさ / こまち', fare: 15010,
+              eligible: 'はやぶさ、こまち、IGR 岩手銀河鐵道',
+              attractions: [{ name: '盛岡三大麵・盛岡城跡公園', access: '站前步行 5–15 分', desc: '冷麵、炸醬麵與一口蕎麥麵發源地。' }] },
+            { id: 'hachinohe', name: '八戶', jp: '八戸駅', lat: 40.5091, lng: 141.4307, lines: ['tohoku'], time: 164, train: 'はやぶさ', fare: 16830,
+              eligible: 'はやぶさ、青い森鐵道、JR 巴士往奧入瀨',
+              attractions: [
+                  { name: '奧入瀨溪流・十和田湖', access: 'JR 巴士直達（PASS 免費）', desc: '青森絕美森林溪流步道與火山口湖。' },
+                  { name: '八食中心海鮮市場', access: '巴士約 10 分', desc: '現買現烤的新鮮七厘村炭烤海鮮。' }
+              ] },
+            { id: 'shin-aomori', name: '新青森', jp: '新青森駅', lat: 40.8275, lng: 140.6934, lines: ['tohoku'], time: 179, train: 'はやぶさ', fare: 17670,
+              eligible: 'はやぶさ、奧羽本線、Resort 白神號',
+              attractions: [
+                  { name: '青森睡魔之家 WA・RASSE', access: '轉奧羽本線 1 站至青森步行 1 分', desc: '近距離感受震撼的巨型睡魔花燈。' },
+                  { name: '弘前城公園', access: '轉奧羽本線約 40 分', desc: '日本第一櫻花護城河與現存天守。' }
+              ] },
+            { id: 'tazawako', name: '田澤湖', jp: '田沢湖駅', lat: 39.7003, lng: 140.7224, lines: ['akita'], time: 167, train: 'こまち', fare: 17160,
+              eligible: 'こまち（全車指定席）',
+              attractions: [{ name: '田澤湖與乳頭溫泉鄉', access: '羽後交通巴士 15–50 分', desc: '日本最深琉璃色湖泊與秘境乳白湯泉。' }] },
+            { id: 'kakunodate', name: '角館', jp: '角館駅', lat: 39.5916, lng: 140.5712, lines: ['akita'], time: 183, train: 'こまち', fare: 17460,
+              eligible: 'こまち（全車指定席）',
+              attractions: [{ name: '角館武家屋敷通', access: '步行約 15–20 分', desc: '陸奧小京都，春季枝垂櫻與秋季紅葉絕美。' }] },
+            { id: 'akita', name: '秋田', jp: '秋田駅', lat: 39.7171, lng: 140.1296, lines: ['akita'], time: 217, train: 'こまち', fare: 18120,
+              eligible: 'こまち、Resort 白神號、特急いなほ',
+              attractions: [{ name: '千秋公園・秋田比內地雞', access: '步行 10 分', desc: '久保田城跡與秋田稻庭烏龍、烤米棒名物。' }] },
+            { id: 'yonezawa', name: '米澤', jp: '米沢駅', lat: 37.9096, lng: 140.1282, lines: ['yamagata'], time: 127, train: 'つばさ', fare: 10750,
+              eligible: 'つばさ（全車指定席）',
+              attractions: [{ name: '米澤牛料理・上杉神社', access: '巴士約 10 分', desc: '日本三大和牛與上杉謙信歷史名所。' }] },
+            { id: 'yamagata', name: '山形', jp: '山形駅', lat: 38.2486, lng: 140.3276, lines: ['yamagata'], time: 146, train: 'つばさ', fare: 11450,
+              eligible: 'つばさ、仙山線（往山寺）',
+              attractions: [
+                  { name: '藏王溫泉與冬季樹冰', access: '山交巴士約 40 分', desc: '強酸性硫磺泉與世界罕見雪怪樹冰。' },
+                  { name: '山寺（立石寺）', access: 'JR 仙山線約 20 分', desc: '千階石梯登頂俯瞰絕美山谷。' }
+              ] },
+            { id: 'oishida', name: '大石田', jp: '大石田駅', lat: 38.5944, lng: 140.3765, lines: ['yamagata'], time: 193, train: 'つばさ', fare: 12780,
+              eligible: 'つばさ（全車指定席）',
+              attractions: [{ name: '銀山溫泉', access: '轉搭路線巴士約 40 分', desc: '大正浪漫木造溫泉旅館街，冬季點燈如夢似幻。' }] },
+            { id: 'shinjo', name: '新庄', jp: '新庄駅', lat: 38.7623, lng: 140.3056, lines: ['yamagata'], time: 208, train: 'つばさ', fare: 13330,
+              eligible: 'つばさ、陸羽西線',
+              attractions: [{ name: '最上川芭蕉遊船', access: '轉乘 JR 陸羽西線至古口', desc: '乘船順流欣賞四季峽谷風光。' }] },
+            { id: 'takasaki', name: '高崎', jp: '高崎駅', lat: 36.3224, lng: 139.0127, lines: ['joetsu','hokuriku'], time: 48, train: 'とき / はくたか', fare: 4490,
+              eligible: '上越與北陸新幹線分歧樞紐',
+              attractions: [{ name: '少林山達摩寺・草津溫泉門戶', access: '巴士或轉吾妻線', desc: '開運達摩故鄉與前往群馬名湯轉乘站。' }] },
+            { id: 'echigo-yuzawa', name: '越後湯澤', jp: '越後湯沢駅', lat: 36.9355, lng: 138.8096, lines: ['joetsu'], time: 70, train: 'とき / たにがわ', fare: 6690,
+              eligible: 'とき、たにがわ（冬季直通 GALA 湯澤）',
+              attractions: [
+                  { name: '越後清酒博物館 Ponshu-kan', access: '車站共構內即達', desc: '500 日圓品飲百款新潟地酒與爆彈飯糰。' },
+                  { name: '清津峽溪谷隧道', access: '急行巴士約 25 分', desc: '日本三大峽谷，水鏡藝術隧道打卡聖地。' }
+              ] },
+            { id: 'niigata', name: '新潟', jp: '新潟駅', lat: 37.9122, lng: 139.0617, lines: ['joetsu'], time: 95, train: 'とき', fare: 10760,
+              eligible: 'とき、特急いなほ、越乃 Shu*Kura',
+              attractions: [{ name: '萬代島鮮魚中心・佐渡島渡輪', access: '巴士約 10 分', desc: '日本海新鮮海鮮丼與港都夕陽。' }] },
+            { id: 'karuizawa', name: '輕井澤', jp: '軽井沢駅', lat: 36.3426, lng: 138.6352, lines: ['hokuriku'], time: 65, train: 'はくたか / あさま', fare: 6020,
+              eligible: 'はくたか、あさま',
+              attractions: [
+                  { name: '輕井澤王子購物廣場', access: '南口步行 3 分', desc: '日本最美森林草地大型 Outlet。' },
+                  { name: '雲場池・舊輕井澤銀座', access: '騎腳踏車 10 分', desc: '夏季避暑與秋季楓紅倒影名所。' }
+              ] },
+            { id: 'nagano', name: '長野', jp: '長野駅', lat: 36.6431, lng: 138.1886, lines: ['hokuriku'], time: 80, train: 'かがやき / はくたか', fare: 8340,
+              eligible: 'かがやき、はくたか、あさま、JR 篠ノ井線',
+              attractions: [
+                  { name: '善光寺與表參道', access: '巴士約 10 分或步行 25 分', desc: '1400 年歷史國寶古寺與信州蕎麥麵。' },
+                  { name: '地獄谷野猿公苑', access: '長野電鐵＋巴士約 70 分', desc: '冬季雪猴泡溫泉奇景。' }
+              ] },
+            { id: 'nikko', name: '日光', jp: '日光駅 / 東武日光', lat: 36.7475, lng: 139.6219, lines: ['airport'], time: 115, train: '特急日光號 / JR日光線', fare: 4090,
+              eligible: 'JR東武直通特急日光號（新宿發）、JR日光線',
+              attractions: [{ name: '日光東照宮・中禪寺湖', access: '世界遺產巴士約 10 分', desc: '德川家康金碧輝煌世界遺產與賞楓絕景。' }] },
+            { id: 'narita', name: '成田機場', jp: '成田空港駅', lat: 35.7719, lng: 140.3929, lines: ['airport'], time: 53, train: "成田特快 N'EX", fare: 3070,
+              eligible: "成田特快 N'EX（全車指定席）",
+              attractions: [{ name: '直達東京・新宿・橫濱', access: '免轉車直達', desc: '入境日本第一站即開始使用 PASS 省下高額機場交通。' }] },
+            { id: 'haneda', name: '羽田機場', jp: '羽田空港第3ターミナル', lat: 35.5494, lng: 139.7798, lines: ['airport'], time: 23, train: '東京單軌電車', fare: 660,
+              eligible: '東京單軌電車全線（至濱松町轉山手線）',
+              attractions: [{ name: '東京灣單軌海景', access: '全線免費搭乘', desc: '快速往返羽田機場與東京都心。' }] }
         ];
 
-        // 列車資料
+        const ROUTE_PATHS = [
+            { key: 'tohoku', color: '#008C45', ids: ['tokyo','ueno','omiya','utsunomiya','koriyama','fukushima','sendai','ichinoseki','morioka','hachinohe','shin-aomori'] },
+            { key: 'akita', color: '#E6005C', ids: ['morioka','tazawako','kakunodate','akita'] },
+            { key: 'yamagata', color: '#F39800', ids: ['fukushima','yonezawa','yamagata','oishida','shinjo'] },
+            { key: 'joetsu', color: '#F05A7E', ids: ['omiya','takasaki','echigo-yuzawa','niigata'] },
+            { key: 'hokuriku', color: '#0072BC', ids: ['takasaki','karuizawa','nagano'] },
+            { key: 'airport', color: '#6366F1', ids: ['tokyo','narita'] },
+            { key: 'airport', color: '#6366F1', ids: ['tokyo','haneda'] },
+            { key: 'airport', color: '#6366F1', ids: ['utsunomiya','nikko'] }
+        ];
+
         const TRAINS = [
-            { name: 'はやぶさ Hayabusa', type: 'shinkansen', badge: '全車指定席', color: '#008C32', route: '東京 ～ 新青森', desc: '東北新幹線最速列車，最高時速 320km/h，3 小時直達青森。' },
-            { name: 'やまびこ / なすの', type: 'shinkansen', badge: '含自由席', color: '#008C32', route: '東京 ～ 郡山・福島・仙台・盛岡', desc: '班次密集，適合前往宇都宮、福島與仙台等中途站。' },
-            { name: 'こまち Komachi', type: 'shinkansen', badge: '全車指定席', color: '#E6005C', route: '東京 ～ 秋田', desc: '秋田新幹線鮮紅塗裝，直通盛岡、田澤湖、角館與秋田。' },
-            { name: 'つばさ Tsubasa', type: 'shinkansen', badge: '含指定席', color: '#F07D00', route: '東京 ～ 新庄', desc: '山形新幹線，經米沢、山形、大石田（銀山溫泉）至新庄。' },
-            { name: 'とき Toki / たにがわ', type: 'shinkansen', badge: '含自由席', color: '#F15A64', route: '東京 ～ 越後湯澤 / GALA / 新潟', desc: '上越新幹線，冬季直達 GALA 湯澤滑雪中心。' },
-            { name: 'かがやき Kagayaki', type: 'shinkansen', badge: '全車指定席', color: '#005BAC', route: '東京 ～ 上越妙高（PASS 邊界）', desc: '北陸新幹線最速列車，上越妙高以西（富山・金澤）不適用。' },
-            { name: 'はくたか / あさま', type: 'shinkansen', badge: '含自由席', color: '#005BAC', route: '東京 ～ 輕井澤・長野・上越妙高', desc: '前往輕井澤、上田與長野最常搭乘的主力車種。' },
-            { name: "成田特快 N'EX", type: 'express', badge: '全車指定席', color: '#0284C7', route: '成田機場 ～ 東京・新宿・橫濱', desc: '機場直達市區最舒適選擇，免費劃位。' },
-            { name: '日光 / 鬼怒川 / SPACIA', type: 'express', badge: '直通東武指定席', color: '#D97706', route: '新宿・池袋 ～ 東武日光・鬼怒川', desc: 'JR 直通東武鐵道特急，普通車指定席可免費搭乘。' },
-            { name: '富士回遊號 Fuji Excursion', type: 'express', badge: '大月以遠須補票', color: '#DC2626', route: '新宿 ～ 河口湖', desc: 'PASS 僅涵蓋新宿～大月 JR 區間，富士急行線需另購車票。' },
-            { name: '常陸 / 梓 / 踊子號', type: 'express', badge: '部分邊界注意', color: '#475569', route: '品川・新宿 ～ 水戶・松本・伊東', desc: '注意：踊子號於伊東以南（伊豆急行線）不適用 PASS。' },
-            { name: 'Resort 白神號', type: 'joyful', badge: '觀光列車・需預約', color: '#008C32', route: '秋田 ～ 弘前・青森（五能線）', desc: '橅／青池／Kumagera 三種編成，行駛日本海絕景海岸線。' },
-            { name: '海里號 KAIRI', type: 'joyful', badge: '觀光列車・需預約', color: '#F15A64', route: '新潟 ～ 酒田', desc: '主打新潟庄內美食與日本海夕陽景觀的質感列車。' },
-            { name: 'SATONO / 陽旅 Hinabi', type: 'joyful', badge: '觀光列車・需預約', color: '#F07D00', route: '仙台・福島 / 北東北各線', desc: '東北新一代觀光列車，寬敞景觀窗欣賞四季山海。' },
-            { name: 'SL 磐越物語 / SL 群馬', type: 'joyful', badge: '蒸汽觀光列車', color: '#0F172A', route: '新津～會津若松 / 高崎～水上', desc: '經典復古蒸汽火車，普通車指定席持 PASS 免費預約。' },
-            { name: 'POKÉMON with YOU', type: 'joyful', badge: '親子觀光列車', color: '#EAB308', route: '一ノ関 ～ 氣仙沼', desc: '滿載皮卡丘主題車廂與遊戲室，親子旅遊人氣首選。' },
-            { name: 'HIGH RAIL 1375', type: 'joyful', badge: '星空觀光列車', color: '#005BAC', route: '小淵澤 ～ 小諸（小海線）', desc: '行駛 JR 最高海拔路段，夜間班次搭配星空觀賞體驗。' }
+            { name: 'はやぶさ (Hayabusa / 隼號)', cat: 'shinkansen', color: '#008C45', seat: '全車指定席', reserved: true, route: '東京 ～ 仙台・盛岡・新青森', desc: 'E5 系主力列車，最高時速 320km/h，約 3 小時直達新青森。' },
+            { name: 'こまち (Komachi / 小町號)', cat: 'shinkansen', color: '#E6005C', seat: '全車指定席', reserved: true, route: '東京 ～ 盛岡・田澤湖・角館・秋田', desc: 'E6 系鮮紅車身，東京至盛岡段與隼號併結行駛。' },
+            { name: 'つばさ (Tsubasa / 翼號)', cat: 'shinkansen', color: '#F39800', seat: '全車指定席', reserved: true, route: '東京 ～ 福島・米澤・山形・大石田・新庄', desc: 'E8 系/E3 系，前往藏王與銀山溫泉必搭。' },
+            { name: 'やまびこ (Yamabiko / 山彥號)', cat: 'shinkansen', color: '#008C45', seat: '指定席 / 自由席', reserved: false, route: '東京 ～ 宇都宮・郡山・仙台・盛岡', desc: '東北新幹線班次最密集的主力，停靠各主要城市。' },
+            { name: 'とき (Toki / 朱鷺號)', cat: 'shinkansen', color: '#F05A7E', seat: '指定席 / 自由席', reserved: false, route: '東京 ～ 高崎・越後湯澤・長岡・新潟', desc: '上越新幹線主力，冬季可轉乘或直達 GALA 湯澤滑雪。' },
+            { name: 'かがやき / はくたか / あさま', cat: 'shinkansen', color: '#0072BC', seat: 'かがやき全車指定', reserved: true, route: '東京 ～ 輕井澤・長野・上越妙高', desc: '北陸新幹線 JR 東日本區間（上越妙高以西不適用 PASS）。' },
+            { name: "成田特快 N'EX", cat: 'airport', color: '#6366F1', seat: '全車指定席', reserved: true, route: '成田機場 ～ 東京・新宿・橫濱', desc: '機場直達市區免轉車，設有大型行李專屬放置區。' },
+            { name: '東京單軌電車 (Tokyo Monorail)', cat: 'airport', color: '#0284C7', seat: '自由乘車', reserved: false, route: '羽田機場 ～ 濱松町', desc: '羽田機場進出市區最快捷選擇，全線免費搭乘。' },
+            { name: '日光號 / きぬがわ (鬼怒川號)', cat: 'airport', color: '#D97706', seat: '全車指定席', reserved: true, route: '新宿・池袋 ～ 東武日光・鬼怒川溫泉', desc: 'JR 與東武鐵道直通特急，普通車指定席免費劃位。' },
+            { name: 'ひたち / ときわ', cat: 'limited', color: '#334155', seat: '全車指定席', reserved: true, route: '品川・東京 ～ 水戶・磐城・仙台', desc: '常磐線特急，前往國營常陸海濱公園粉蝶花與掃帚草必搭。' },
+            { name: 'あずさ / かいじ (梓號/甲斐路號)', cat: 'limited', color: '#334155', seat: '全車指定席', reserved: true, route: '新宿 ～ 甲府・松本', desc: '中央線特急，暢遊山梨葡萄酒鄉與國寶松本城。' },
+            { name: 'いなほ / つがる', cat: 'limited', color: '#334155', seat: '指定席 / 自由席', reserved: false, route: '新潟～秋田 / 秋田～青森', desc: '串聯日本海沿岸與北東北城市的重要在來線特急。' },
+            { name: 'Resort 白神號 (五能線)', cat: 'joyful', color: '#008C45', seat: '全車指定席', reserved: true, route: '秋田 ～ 十二湖・千疊敷・弘前・青森', desc: '日本海絕景海岸觀光列車，車內還有津輕三味線現場演奏。' },
+            { name: 'POKÉMON with YOU', cat: 'joyful', color: '#EAB308', seat: '全車指定席', reserved: true, route: '一之關 ～ 氣仙沼', desc: '超人氣皮卡丘主題親子列車，設有專屬兒童遊戲車廂。' },
+            { name: '越乃 Shu*Kura', cat: 'joyful', color: '#0072BC', seat: '全車指定席', reserved: true, route: '上越妙高 ～ 十日町 / 越後湯澤', desc: '以「新潟地酒」為主題，邊賞日本海景邊品嚐清酒。' },
+            { name: 'HIGH RAIL 1375', cat: 'joyful', color: '#6366F1', seat: '全車指定席', reserved: true, route: '小淵澤 ～ 小諸（小海線）', desc: '行駛於 JR 最高海拔路段，夜間班次主打星空觀賞體驗。' }
         ];
 
-        // 路線折線座標
-        const ROUTES = {
-            tohoku: [[35.6812,139.7671],[35.9063,139.6240],[36.5591,139.8980],[37.3982,140.3885],[37.7540,140.4590],[38.2601,140.8824],[38.9267,141.1384],[39.7016,141.1361],[40.5091,141.4307],[40.8275,140.6934]],
-            akita: [[39.7016,141.1361],[39.7003,140.7224],[39.5916,140.5712],[39.7171,140.1296]],
-            yamagata: [[37.7540,140.4590],[37.9096,140.1282],[38.2486,140.3276],[38.5944,140.3765],[38.7623,140.3056]],
-            joetsu: [[35.6812,139.7671],[35.9063,139.6240],[36.3224,139.0127],[36.9355,138.8096],[37.4479,138.8537],[37.9122,139.0617]],
-            gala: [[36.9355,138.8096],[36.9522,138.8002]],
-            hokuriku: [[35.6812,139.7671],[35.9063,139.6240],[36.3224,139.0127],[36.3426,138.6352],[36.3963,138.2496],[36.6431,138.1886],[37.0813,138.2484]],
-            narita: [[35.6812,139.7671],[35.7719,140.3929]],
-            haneda: [[35.6812,139.7671],[35.5494,139.7798]],
-            // 非適用虛線區間
-            nonHokuriku: [[37.0813,138.2484],[36.7013,137.2133],[36.5781,136.6478]], // 上越妙高->富山->金澤
-            nonFuji: [[35.6132,138.9428],[35.4982,138.7689]], // 大月->河口湖
-            nonIzu: [[34.9746,139.0921],[34.6791,138.9445]]  // 伊東->伊豆急下田
+        const ATTRACTIONS = [
+            { name: '銀山溫泉', region: '秋田山形', cat: '溫泉秘境', stationId: 'oishida', station: '大石田站', access: '路線巴士約 40 分', season: '冬季雪景 / 全年', desc: '大正浪漫木造溫泉街，傍晚煤氣燈點亮時宛如神隱少女場景。' },
+            { name: '藏王樹冰與藏王溫泉', region: '秋田山形', cat: '冬季雪景', stationId: 'yamagata', station: '山形站', access: '山交巴士約 40 分', season: '1–3 月樹冰', desc: '搭乘纜車俯瞰壯觀雪怪樹冰，並享受強酸性乳白溫泉。' },
+            { name: '角館武家屋敷通', region: '秋田山形', cat: '歷史文化', stationId: 'kakunodate', station: '角館站', access: '步行 15–20 分', season: '4 月櫻花 / 11 月楓葉', desc: '保存完整的江戶武士宅邸黑板牆街道，素有陸奧小京都美稱。' },
+            { name: '田澤湖與乳頭溫泉鄉', region: '秋田山形', cat: '溫泉秘境', stationId: 'tazawako', station: '田澤湖站', access: '羽後交通巴士 15–50 分', season: '四季皆宜', desc: '日本最深湛藍湖泊與秘境鶴之湯等七大溫泉。' },
+            { name: '日本三景・松島海岸', region: '東北', cat: '自然絕景', stationId: 'sendai', station: '仙台站', access: 'JR 仙石線約 40 分', season: '四季皆宜', desc: '乘觀光船穿梭 260 座奇岩松島，並品嚐現烤肥美牡蠣。' },
+            { name: '平泉中尊寺金色堂', region: '東北', cat: '歷史文化', stationId: 'ichinoseki', station: '一之關站', access: 'JR 東北本線 8 分至平泉', season: '秋季楓紅 / 四季', desc: '世界文化遺產，金箔包覆的千年佛堂見證東北繁華歷史。' },
+            { name: '奧入瀨溪流・十和田湖', region: '東北', cat: '自然絕景', stationId: 'hachinohe', station: '八戶 / 青森站', access: 'JR 巴士直達（PASS 免費）', season: '夏綠 / 10 月賞楓', desc: '全長 14 公里森林苔蘚溪流步道，瀑布與清流令人屏息。' },
+            { name: '弘前城與青森睡魔之家', region: '東北', cat: '歷史文化', stationId: 'shin-aomori', station: '新青森站', access: '轉奧羽本線 6–40 分', season: '4 月櫻花 / 8 月睡魔祭', desc: '日本最美花筏護城河與震撼人心的大型傳統睡魔燈籠。' },
+            { name: '仙台炭烤牛舌名店街', region: '東北', cat: '美食名物', stationId: 'sendai', station: '仙台站', access: '車站 3 樓直達', season: '全年', desc: '集結利久、善治郎、伊達等名店，厚切炭烤牛舌香氣四溢。' },
+            { name: '盛岡三大麵體驗', region: '東北', cat: '美食名物', stationId: 'morioka', station: '盛岡站', access: '站前步行 5 分', season: '全年', desc: '挑戰盛岡一口蕎麥麵、Q 彈冷麵與特色炸醬麵。' },
+            { name: '山寺（立石寺）', region: '秋田山形', cat: '歷史文化', stationId: 'yamagata', station: '山形站', access: 'JR 仙山線約 20 分', season: '秋楓 / 冬雪', desc: '攀登 1,015 階石梯抵達懸崖五大堂，將山谷美景盡收眼底。' },
+            { name: '米澤牛壽喜燒與燒肉', region: '秋田山形', cat: '美食名物', stationId: 'yonezawa', station: '米澤站', access: '站前步行 3–10 分', season: '全年', desc: '入口即化的日本三大和牛，產地享用價格更超值。' },
+            { name: '秋田千秋公園・比內地雞', region: '秋田山形', cat: '美食名物', stationId: 'akita', station: '秋田站', access: '步行 10 分', season: '春櫻 / 全年', desc: '漫步城堡公園後品嚐親子丼、烤米棒鍋與稻庭烏龍麵。' },
+            { name: '輕井澤雲場池與 Outlet', region: '上越北陸', cat: '自然絕景', stationId: 'karuizawa', station: '輕井澤站', access: '步行 3 分 / 單車 10 分', season: '夏避暑 / 秋賞楓', desc: '森林渡假勝地、鏡面紅葉湖泊與超好逛大型王子購物廣場。' },
+            { name: '善光寺與表參道', region: '上越北陸', cat: '歷史文化', stationId: 'nagano', station: '長野站', access: '巴士約 10 分', season: '四季皆宜', desc: '「一生必參拜一次」的國寶千年古寺，沿途品嚐信州蕎麥與蘋果派。' },
+            { name: '地獄谷野猿公苑', region: '上越北陸', cat: '冬季雪景', stationId: 'nagano', station: '長野站', access: '長野電鐵＋巴士約 70 分', season: '12–3 月冬季', desc: '全球獨一無二的野生雪猴在雪地中享受露天溫泉奇景。' },
+            { name: '越後清酒博物館 Ponshu-kan', region: '上越北陸', cat: '美食名物', stationId: 'echigo-yuzawa', station: '越後湯澤站', access: '站內共構步行 1 分', season: '全年', desc: '投幣即可試飲超過百款新潟清酒，還能體驗酒風呂與爆彈飯糰。' },
+            { name: 'GALA 湯澤滑雪場', region: '上越北陸', cat: '冬季雪景', stationId: 'echigo-yuzawa', station: '越後湯澤站', access: '新幹線直達 3 分', season: '12 月中–5 月初', desc: '出新幹線剪票口即為滑雪櫃檯，關東最方便的粉雪勝地。' },
+            { name: '日光東照宮與中禪寺湖', region: '首都圈近郊', cat: '歷史文化', stationId: 'nikko', station: '日光站', access: '巴士約 10–45 分', season: '10–11 月賞楓', desc: '金碧輝煌的世界遺產神社群與華嚴瀑布自然奇景。' },
+            { name: '上野恩賜公園・阿美橫丁', region: '首都圈近郊', cat: '美食名物', stationId: 'ueno', station: '上野站', access: '步行 3 分', season: '3–4 月賞櫻 / 全年', desc: '東京最具代表性的賞櫻名所、博物館與平價購物街。' }
+        ];
+
+        const CALC_ROUTE_OPTIONS = [
+            { label: '成田機場 → 東京（N\'EX）', fare: 3070 },
+            { label: '東京 → 仙台（東北新幹線）', fare: 11410 },
+            { label: '仙台 → 東京（東北新幹線）', fare: 11410 },
+            { label: '東京 → 盛岡（東北新幹線）', fare: 15010 },
+            { label: '盛岡 → 東京（東北新幹線）', fare: 15010 },
+            { label: '東京 → 新青森（東北新幹線）', fare: 17670 },
+            { label: '新青森 → 東京（東北新幹線）', fare: 17670 },
+            { label: '東京 → 秋田（秋田新幹線）', fare: 18120 },
+            { label: '秋田 → 角館（秋田新幹線）', fare: 2800 },
+            { label: '角館 → 盛岡（秋田新幹線）', fare: 3800 },
+            { label: '盛岡 → 大石田／銀山溫泉（新幹線轉乘）', fare: 8500 },
+            { label: '大石田 → 東京（山形新幹線）', fare: 12780 },
+            { label: '東京 → 山形（山形新幹線）', fare: 11450 },
+            { label: '山形 → 東京（山形新幹線）', fare: 11450 },
+            { label: '東京 → 輕井澤（北陸新幹線）', fare: 6020 },
+            { label: '輕井澤 → 長野（北陸新幹線）', fare: 3420 },
+            { label: '長野 → 東京（北陸新幹線）', fare: 8340 },
+            { label: '東京 → 越後湯澤（上越新幹線）', fare: 6690 },
+            { label: '越後湯澤 → 新潟（上越新幹線）', fare: 5100 },
+            { label: '新潟 → 東京（上越新幹線）', fare: 10760 },
+            { label: '新宿 → 日光（特急日光號）', fare: 4090 }
+        ];
+
+        // ==========================================
+        // 3. 全域狀態與 Google Maps 初始化
+        // ==========================================
+        let gMap = null;
+        let gMarkers = {};
+        let gPolylines = [];
+        let gInfoWindow = null;
+        let mapLoadFailed = false;
+        let activeLineFilter = 'all';
+        let selectedStationId = 'sendai';
+        let calcSegments = [
+            { label: '東京 → 秋田（秋田新幹線）', fare: 18120 },
+            { label: '秋田 → 角館（秋田新幹線）', fare: 2800 },
+            { label: '角館 → 盛岡（秋田新幹線）', fare: 3800 },
+            { label: '大石田 → 東京（山形新幹線）', fare: 12780 }
+        ];
+        let activeAttrRegion = 'all';
+        let activeAttrCat = 'all';
+
+        // Google Maps 驗證失敗監聽 (官方標準 Callback)
+        window.gm_authFailure = function() {
+            showMapDiagnostic('Google Maps API 金鑰驗證失敗（AuthFailure）');
         };
 
-        // 全域狀態
-        let map = null;
-        let markers = {};
-        let polylines = {};
-        let highlightLine = null;
-        let selectedStationId = 'sendai';
-        let calcSelected = new Set(['sendai', 'shin-aomori', 'akita']);
-
-        // ==========================================
-        // 2. 初始化地圖
-        // ==========================================
-        function initMap() {
-            map = L.map('map', { zoomControl: true }).setView([38.0, 139.8], 6);
-
-            // CartoDB Voyager 柔和淺色街道圖磚
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap &copy; CARTO',
-                subdomains: 'abcd',
-                maxZoom: 18
-            }).addTo(map);
-
-            // 繪製適用路線折線
-            polylines.tohoku = L.polyline(ROUTES.tohoku, { color: LINE_COLORS.tohoku, weight: 4.5, opacity: 0.85 }).addTo(map);
-            polylines.akita = L.polyline(ROUTES.akita, { color: LINE_COLORS.akita, weight: 4.5, opacity: 0.85 }).addTo(map);
-            polylines.yamagata = L.polyline(ROUTES.yamagata, { color: LINE_COLORS.yamagata, weight: 4.5, opacity: 0.85 }).addTo(map);
-            polylines.joetsu = L.polyline(ROUTES.joetsu, { color: LINE_COLORS.joetsu, weight: 4.5, opacity: 0.85 }).addTo(map);
-            polylines.gala = L.polyline(ROUTES.gala, { color: LINE_COLORS.joetsu, weight: 3.5, opacity: 0.85 }).addTo(map);
-            polylines.hokuriku = L.polyline(ROUTES.hokuriku, { color: LINE_COLORS.hokuriku, weight: 4.5, opacity: 0.85 }).addTo(map);
-            polylines.narita = L.polyline(ROUTES.narita, { color: LINE_COLORS.airport, weight: 3.5, opacity: 0.85 }).addTo(map);
-            polylines.haneda = L.polyline(ROUTES.haneda, { color: LINE_COLORS.airport, weight: 3.5, opacity: 0.85 }).addTo(map);
-
-            // 繪製非適用區間灰色虛線
-            const dashStyle = { color: '#64748B', weight: 3, dashArray: '6, 8', opacity: 0.75 };
-            L.polyline(ROUTES.nonHokuriku, dashStyle).addTo(map).bindTooltip('北陸新幹線：上越妙高以西（富山・金澤）非適用區間');
-            L.polyline(ROUTES.nonFuji, dashStyle).addTo(map).bindTooltip('富士急行線：大月～河口湖（非適用，須另購）');
-            L.polyline(ROUTES.nonIzu, dashStyle).addTo(map).bindTooltip('伊豆急行線：伊東以南（非適用，須另購）');
-
-            // 放置所有車站圓形標記
-            STATIONS.forEach(st => {
-                const primaryColor = st.id === 'tokyo' ? '#0F172A' : LINE_COLORS[st.lines[0]];
-                const size = st.id === 'tokyo' ? 16 : 12;
-                const icon = L.divIcon({
-                    className: 'custom-station-div',
-                    html: `<div class="station-marker-icon" id="marker-${st.id}" style="width:${size}px;height:${size}px;background:${primaryColor};"></div>`,
-                    iconSize: [size, size],
-                    iconAnchor: [size / 2, size / 2]
-                });
-
-                const marker = L.marker([st.lat, st.lng], { icon })
-                    .addTo(map)
-                    .bindTooltip(`<div class="font-sans text-xs"><strong>${st.name}</strong><br><span class="text-slate-500">東京出發 ${st.minTime === 0 ? '起點' : '最快 ' + st.minTime + ' 分'}</span></div>`, {
-                        direction: 'top',
-                        offset: [0, -8]
-                    })
-                    .on('click', () => selectStation(st.id, true));
-
-                markers[st.id] = marker;
-            });
-
-            // 預設選取仙台
-            selectStation('sendai', false);
-        }
-
-        function resetMapView() {
-            map.flyTo([38.0, 139.8], 6, { duration: 0.7 });
-            if (highlightLine) {
-                map.removeLayer(highlightLine);
-                highlightLine = null;
-            }
-        }
-
-        function filterMapLine(lineKey) {
-            document.querySelectorAll('.line-filter-btn').forEach(btn => {
-                if (btn.dataset.line === lineKey) {
-                    btn.className = 'line-filter-btn bg-jr-dark text-white px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all';
-                } else {
-                    btn.className = 'line-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all';
-                }
-            });
-
-            STATIONS.forEach(st => {
-                const match = lineKey === 'all' || st.lines.includes(lineKey) || st.id === 'tokyo';
-                if (match) {
-                    if (!map.hasLayer(markers[st.id])) markers[st.id].addTo(map);
-                } else {
-                    if (map.hasLayer(markers[st.id])) map.removeLayer(markers[st.id]);
-                }
-            });
-        }
-
-        function searchMapStations(keyword) {
-            const q = keyword.trim().toLowerCase();
-            if (!q) {
-                filterMapLine('all');
-                return;
-            }
-            const found = STATIONS.find(st =>
-                st.name.toLowerCase().includes(q) ||
-                st.en.toLowerCase().includes(q) ||
-                st.attractions.some(a => a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q))
-            );
-            if (found) {
-                selectStation(found.id, true);
-            }
-        }
-
-        // 選取車站並繪製詳情卡片 + Google 地圖嵌入
-        function selectStation(id, shouldFly = true) {
-            const st = STATIONS.find(s => s.id === id);
-            if (!st) return;
-            selectedStationId = id;
-
-            // 更新標記高亮
-            document.querySelectorAll('.station-marker-icon').forEach(el => el.classList.remove('station-marker-active'));
-            const activeEl = document.getElementById(`marker-${id}`);
-            if (activeEl) activeEl.classList.add('station-marker-active');
-
-            // 繪製東京->該站高亮連線
-            if (highlightLine) map.removeLayer(highlightLine);
-            if (id !== 'tokyo') {
-                highlightLine = L.polyline([[35.6812, 139.7671], [st.lat, st.lng]], {
-                    color: '#FACC15',
-                    weight: 4,
-                    dashArray: '8, 6',
-                    opacity: 0.9
-                }).addTo(map);
-            }
-
-            if (shouldFly) {
-                map.flyTo([st.lat, st.lng], 9, { duration: 0.8 });
-            }
-
-            const badges = st.lines.map(l =>
-                `<span class="px-2 py-0.5 rounded text-[11px] font-bold text-white" style="background:${LINE_COLORS[l]}">${LINE_NAMES[l]}</span>`
-            ).join('');
-
-            const isAdded = calcSelected.has(st.id);
-            const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${st.lat},${st.lng}`;
-            const gmapDirUrl = `https://www.google.com/maps/dir/?api=1&origin=Tokyo+Station&destination=${st.lat},${st.lng}&travelmode=transit`;
-            const embedUrl = `https://maps.google.com/maps?q=${st.lat},${st.lng}&z=13&output=embed`;
-
-            const panel = document.getElementById('station-detail-panel');
-            panel.innerHTML = `
-                <div class="p-4 border-b border-slate-100 bg-slate-50/70">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <div class="flex flex-wrap gap-1 mb-1.5">${badges}</div>
-                            <h2 class="text-xl font-black text-slate-900">${st.name} <span class="text-sm font-medium text-slate-400">${st.en}</span></h2>
-                            <p class="text-[11px] text-slate-500 mt-0.5">座標：${st.lat.toFixed(4)}, ${st.lng.toFixed(4)}</p>
-                        </div>
-                        <button onclick="toggleCalcFromMap('${st.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 ${isAdded ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-jr-green text-white hover:bg-emerald-700 shadow-sm'}">
-                            <i data-lucide="${isAdded ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
-                            ${isAdded ? '已在試算' : '加入試算'}
-                        </button>
-                    </div>
-                </div>
-
-                <div class="p-4 overflow-y-auto space-y-4 flex-1">
-                    <!-- 行車時間與票價資訊 -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-                            <div class="text-[11px] text-slate-500">從東京出發時間</div>
-                            <div class="text-sm font-bold text-slate-900 mt-0.5">${st.timeText}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">${st.train}</div>
-                        </div>
-                        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
-                            <div class="text-[11px] text-slate-500">單程指定席參考</div>
-                            <div class="text-sm font-bold text-jr-green mt-0.5">${st.fare === 0 ? '起點站' : '¥' + st.fare.toLocaleString()}</div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">持 PASS 免費劃位</div>
-                        </div>
-                    </div>
-
-                    ${st.warning ? `
-                    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs flex items-start gap-2">
-                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
-                        <span>${st.warning}</span>
-                    </div>` : ''}
-
-                    <!-- Google 地圖即時嵌入預覽 -->
-                    <div class="border border-slate-200 rounded-xl overflow-hidden">
-                        <div class="bg-slate-100 px-3 py-2 flex items-center justify-between text-xs">
-                            <span class="font-bold text-slate-700 flex items-center gap-1.5">
-                                <i data-lucide="map-pinned" class="w-3.5 h-3.5 text-sky-600"></i> Google 地圖即時預覽
-                            </span>
-                            <div class="flex items-center gap-2">
-                                <a href="${gmapUrl}" target="_blank" rel="noopener" class="text-sky-600 hover:underline font-semibold">開啟地圖</a>
-                                <span class="text-slate-300">|</span>
-                                <a href="${gmapDirUrl}" target="_blank" rel="noopener" class="text-emerald-700 hover:underline font-semibold">大眾運輸路線</a>
-                            </div>
-                        </div>
-                        <div class="relative w-full h-44 bg-slate-200">
-                            <iframe src="${embedUrl}" width="100%" height="100%" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                        </div>
-                        <div class="bg-slate-50 px-3 py-1.5 text-[10px] text-slate-500">
-                            提示：若瀏覽器阻擋嵌入地圖，請點選上方「開啟地圖」外部連結檢視街景與周邊。
-                        </div>
-                    </div>
-
-                    <!-- 周邊景點 -->
-                    <div>
-                        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">附近精選景點</h3>
-                        <div class="space-y-2">
-                            ${st.attractions.map(attr => `
-                                <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2">
-                                    <div>
-                                        <div class="flex items-center flex-wrap gap-1.5">
-                                            <span class="text-sm font-bold text-slate-900">${attr.name}</span>
-                                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${attr.pass ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}">
-                                                ${attr.pass ? 'PASS 涵蓋' : '轉乘另購'}
-                                            </span>
-                                        </div>
-                                        <p class="text-xs text-slate-500 mt-0.5">${attr.desc}</p>
-                                    </div>
-                                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(attr.name + ' 日本')}" target="_blank" rel="noopener" class="shrink-0 p-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 transition-colors" title="在 Google 地圖定位">
-                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                                    </a>
-                                </div>
-                            `).join('')}
+        function showMapDiagnostic(reason) {
+            mapLoadFailed = true;
+            const mapEl = document.getElementById('google-map');
+            if (!mapEl) return;
+            mapEl.innerHTML = `
+                <div class="map-error-box">
+                    <div class="map-error-inner">
+                        <div class="map-error-title">⚠️ Google 地圖暫時無法載入</div>
+                        <p style="font-size:0.83rem;color:#475569;">偵測原因：<strong>${reason}</strong>。但所有車站清單、時刻表、回本試算與景點功能皆可正常操作。</p>
+                        <ol class="map-error-list">
+                            <li><strong>啟用 Maps JavaScript API：</strong>請確認 Google Cloud Console 專案已啟用「Maps JavaScript API」（與 Embed API 不同）。</li>
+                            <li><strong>綁定帳單帳戶（Billing）：</strong>Google Maps 要求專案必須連結有效帳單帳戶（每月提供免費額度）。</li>
+                            <li><strong>檢查 HTTP 參照網址限制：</strong>若設定了網站白名單，在本機雙擊開啟（<code>file://</code>）或預覽視窗可能被阻擋，建議暫時放寬或部署至允許的網址（如 GitHub Pages）。</li>
+                        </ol>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button class="btn btn-primary" onclick="openApiModal()">更換 / 檢查 API Key</button>
+                            <a class="btn btn-blue" href="https://console.cloud.google.com/google/maps-apis/overview" target="_blank" rel="noopener">前往 Google Cloud Console ↗</a>
                         </div>
                     </div>
                 </div>
             `;
-            lucide.createIcons();
+        }
+
+        function loadGoogleMapsScript() {
+            const apiKey = getActiveApiKey();
+            const script = document.createElement('script');
+            script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=zh-TW&region=JP&callback=initGoogleMap`;
+            script.async = true;
+            script.defer = true;
+            script.onerror = function() {
+                showMapDiagnostic('無法連線至 Google Maps 伺服器（請檢查網路或瀏覽器擋廣告外掛）');
+            };
+            document.head.appendChild(script);
+        }
+
+        window.initGoogleMap = function() {
+            try {
+                const mapEl = document.getElementById('google-map');
+                gMap = new google.maps.Map(mapEl, {
+                    center: { lat: 37.95, lng: 139.85 },
+                    zoom: 6,
+                    mapTypeControl: false,
+                    streetViewControl: false,
+                    fullscreenControl: false,
+                    styles: [
+                        { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] }
+                    ]
+                });
+
+                gInfoWindow = new google.maps.InfoWindow();
+
+                // 繪製路線 Polylines
+                ROUTE_PATHS.forEach(route => {
+                    const pathCoords = route.ids.map(id => {
+                        const s = STATIONS.find(st => st.id === id);
+                        return { lat: s.lat, lng: s.lng };
+                    });
+                    const poly = new google.maps.Polyline({
+                        path: pathCoords,
+                        geodesic: true,
+                        strokeColor: route.color,
+                        strokeOpacity: 0.85,
+                        strokeWeight: 4.5,
+                        map: gMap
+                    });
+                    gPolylines.push({ key: route.key, poly });
+                });
+
+                // 放置車站 Markers
+                STATIONS.forEach(st => {
+                    const color = st.id === 'tokyo' ? '#0F172A' : LINE_META[st.lines[0]].color;
+                    const marker = new google.maps.Marker({
+                        position: { lat: st.lat, lng: st.lng },
+                        map: gMap,
+                        title: st.name,
+                        icon: {
+                            path: google.maps.SymbolPath.CIRCLE,
+                            scale: st.id === 'tokyo' ? 9 : 7,
+                            fillColor: color,
+                            fillOpacity: 1,
+                            strokeColor: '#FFFFFF',
+                            strokeWeight: 2.5
+                        }
+                    });
+
+                    marker.addListener('click', () => {
+                        selectStation(st.id, true);
+                    });
+
+                    gMarkers[st.id] = marker;
+                });
+
+                selectStation(selectedStationId, false);
+            } catch (err) {
+                showMapDiagnostic(err.message || '初始化地圖發生例外');
+            }
+        };
+
+        function resetMapView() {
+            if (!gMap) return;
+            gMap.panTo({ lat: 37.95, lng: 139.85 });
+            gMap.setZoom(6);
+            if (gInfoWindow) gInfoWindow.close();
+        }
+
+        function toggleMapFullscreen() {
+            const wrapper = document.getElementById('map-wrapper');
+            const btn = document.getElementById('fullscreen-btn');
+            wrapper.classList.toggle('fullscreen');
+            const isFs = wrapper.classList.contains('fullscreen');
+            btn.textContent = isFs ? '✕ 退出全螢幕' : '⛶ 全螢幕地圖';
+            if (gMap) {
+                google.maps.event.trigger(gMap, 'resize');
+            }
         }
 
         // ==========================================
-        // 3. 回本試算器邏輯
+        // 4. Tab 1: 車站清單、篩選與詳情卡片
         // ==========================================
-        function renderCalculator() {
-            const grid = document.getElementById('calc-stations-grid');
-            const selectable = STATIONS.filter(s => s.fare > 0);
-            grid.innerHTML = selectable.map(st => {
-                const checked = calcSelected.has(st.id);
-                return `
-                    <label class="cursor-pointer flex items-center justify-between p-3 rounded-xl border transition-all ${checked ? 'bg-emerald-50 border-jr-green shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300'}">
-                        <div class="flex items-center gap-2.5">
-                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCalcStation('${st.id}')" class="w-4 h-4 accent-[#008024] rounded">
-                            <div>
-                                <div class="text-sm font-bold text-slate-900">${st.name}</div>
-                                <div class="text-[11px] text-slate-500">單程 ¥${st.fare.toLocaleString()}</div>
-                            </div>
-                        </div>
-                        <span class="w-2.5 h-2.5 rounded-full" style="background:${LINE_COLORS[st.lines[0]]}"></span>
-                    </label>
+        function filterMapLine(lineKey) {
+            activeLineFilter = lineKey;
+            document.querySelectorAll('#map-line-chips .chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.line === lineKey);
+            });
+
+            // 更新 Google Map Markers & Polylines 顯示
+            if (gMap) {
+                STATIONS.forEach(st => {
+                    const visible = lineKey === 'all' || st.lines.includes(lineKey) || st.id === 'tokyo';
+                    if (gMarkers[st.id]) gMarkers[st.id].setVisible(visible);
+                });
+                gPolylines.forEach(item => {
+                    item.poly.setVisible(lineKey === 'all' || item.key === lineKey);
+                });
+            }
+            renderStationList();
+        }
+
+        function renderStationList() {
+            const q = document.getElementById('map-search').value.trim().toLowerCase();
+            const filtered = STATIONS.filter(st => {
+                const matchLine = activeLineFilter === 'all' || st.lines.includes(activeLineFilter);
+                const matchQuery = !q ||
+                    st.name.toLowerCase().includes(q) ||
+                    st.jp.toLowerCase().includes(q) ||
+                    st.attractions.some(a => a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q));
+                return matchLine && matchQuery;
+            });
+
+            document.getElementById('station-count-label').textContent = `${filtered.length} 站`;
+            const listEl = document.getElementById('station-list');
+            listEl.innerHTML = filtered.map(st => `
+                <button class="station-item ${st.id === selectedStationId ? 'active' : ''}" onclick="selectStation('${st.id}', true)">
+                    <div class="station-item-top">
+                        <span class="station-name">${st.name} <span style="font-size:0.74rem;font-weight:500;color:var(--slate-500)">${st.jp}</span></span>
+                        <span class="station-time-pill">${st.time === 0 ? '起點' : st.time + ' 分'}</span>
+                    </div>
+                    <div class="station-meta">
+                        ${st.lines.map(l => `<span class="dot" style="background:${LINE_META[l].color}"></span><span>${LINE_META[l].name}</span>`).join('')}
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectStation(id, shouldPan = true) {
+            const st = STATIONS.find(s => s.id === id);
+            if (!st) return;
+            selectedStationId = id;
+            renderStationList();
+
+            // 更新 Google Map 視角與 InfoWindow
+            if (gMap && gMarkers[id] && !mapLoadFailed) {
+                if (shouldPan) {
+                    gMap.panTo({ lat: st.lat, lng: st.lng });
+                    gMap.setZoom(9);
+                }
+                const infoHtml = `
+                    <div style="font-family:sans-serif;min-width:180px;padding:2px;">
+                        <div style="font-weight:800;font-size:15px;color:#0F172A;">${st.name} <span style="font-size:12px;color:#64748B;">${st.jp}</span></div>
+                        <div style="font-size:12px;color:#008C45;font-weight:700;margin:4px 0;">東京出發：${st.time === 0 ? '起點站' : '最快約 ' + st.time + ' 分 (' + st.train + ')'}</div>
+                        <div style="font-size:12px;color:#475569;">單程參考票價：${st.fare === 0 ? '—' : '¥' + st.fare.toLocaleString()}</div>
+                    </div>
                 `;
-            }).join('');
-
-            // 計算總和
-            let total = 0;
-            calcSelected.forEach(id => {
-                const st = STATIONS.find(s => s.id === id);
-                if (st) total += st.fare * 2; // 預設以來回計算更直覺
-            });
-
-            document.getElementById('calc-total').textContent = `¥${total.toLocaleString()}`;
-            document.getElementById('calc-count').textContent = `已選 ${calcSelected.size} 個目的地（以來回估算）`;
-
-            // 5日券進度
-            const pct5 = Math.min(100, (total / 35000) * 100);
-            document.getElementById('calc-bar-5').style.width = `${pct5}%`;
-            const diff5 = total - 35000;
-            const diff5El = document.getElementById('calc-diff-5');
-            if (diff5 >= 0) {
-                diff5El.textContent = `現賺 ¥${diff5.toLocaleString()}！`;
-                diff5El.className = 'font-bold text-emerald-600';
-            } else {
-                diff5El.textContent = `還差 ¥${Math.abs(diff5).toLocaleString()}`;
-                diff5El.className = 'font-bold text-slate-500';
+                gInfoWindow.setContent(infoHtml);
+                gInfoWindow.open(gMap, gMarkers[id]);
             }
 
-            // 10日券進度
-            const pct10 = Math.min(100, (total / 50000) * 100);
-            document.getElementById('calc-bar-10').style.width = `${pct10}%`;
-            const diff10 = total - 50000;
-            const diff10El = document.getElementById('calc-diff-10');
-            if (diff10 >= 0) {
-                diff10El.textContent = `現賺 ¥${diff10.toLocaleString()}！`;
-                diff10El.className = 'font-bold text-sky-600';
-            } else {
-                diff10El.textContent = `還差 ¥${Math.abs(diff10).toLocaleString()}`;
-                diff10El.className = 'font-bold text-slate-500';
-            }
+            // 渲染下方詳情卡片
+            const gmapPlaceUrl = `https://www.google.com/maps/search/?api=1&query=${st.lat},${st.lng}`;
+            const gmapTransitUrl = `https://www.google.com/maps/dir/?api=1&origin=Tokyo+Station&destination=${st.lat},${st.lng}&travelmode=transit`;
 
-            const badge = document.getElementById('calc-badge');
-            if (total >= 50000) {
-                badge.textContent = '推薦直接買 10 日券！超划算';
-                badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-700';
-            } else if (total >= 35000) {
-                badge.textContent = '5 日券已回本！非常推薦';
-                badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
-            } else {
-                badge.textContent = '建議多加 1–2 個遠程車站';
-                badge.className = 'inline-block px-3 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600';
-            }
-        }
-
-        function toggleCalcStation(id) {
-            if (calcSelected.has(id)) calcSelected.delete(id);
-            else calcSelected.add(id);
-            renderCalculator();
-            if (selectedStationId === id) selectStation(id, false);
-        }
-
-        function toggleCalcFromMap(id) {
-            toggleCalcStation(id);
-            showToast(calcSelected.has(id) ? '已加入回本試算器！' : '已從試算器移除');
-        }
-
-        function applyPreset(type) {
-            if (type === 'tohoku') {
-                calcSelected = new Set(['sendai', 'shin-aomori', 'akita']);
-                showToast('已套用「經典東北 5 日」範例');
-            } else if (type === 'nagano') {
-                calcSelected = new Set(['karuizawa', 'nagano', 'echigo-yuzawa', 'niigata']);
-                showToast('已套用「長野新潟 5 日」範例');
-            }
-            renderCalculator();
-            selectStation(selectedStationId, false);
-        }
-
-        function clearCalculator() {
-            calcSelected.clear();
-            renderCalculator();
-            selectStation(selectedStationId, false);
-        }
-
-        // ==========================================
-        // 4. 車種與觀光列車渲染
-        // ==========================================
-        function filterTrains(type) {
-            document.querySelectorAll('.train-filter-btn').forEach(btn => {
-                btn.className = btn.dataset.type === type
-                    ? 'train-filter-btn bg-jr-dark text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap'
-                    : 'train-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap';
-            });
-            const list = type === 'all' ? TRAINS : TRAINS.filter(t => t.type === type);
-            document.getElementById('trains-grid').innerHTML = list.map(t => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            document.getElementById('station-detail-card').innerHTML = `
+                <div class="detail-header">
                     <div>
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <span class="w-3 h-3 rounded-full mt-1.5 shrink-0" style="background:${t.color}"></span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 ml-auto">${t.badge}</span>
+                        <div style="margin-bottom:4px;">
+                            ${st.lines.map(l => `<span class="line-badge" style="background:${LINE_META[l].color}">${LINE_META[l].name}</span>`).join('')}
                         </div>
-                        <h3 class="text-base font-black text-slate-900">${t.name}</h3>
-                        <p class="text-xs font-semibold text-jr-green mt-1">${t.route}</p>
-                        <p class="text-xs text-slate-600 mt-2 leading-relaxed">${t.desc}</p>
+                        <div class="detail-title">${st.name}<span class="detail-jp">${st.jp}</span></div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                        <a class="btn btn-outline" href="${gmapPlaceUrl}" target="_blank" rel="noopener">📍 在 Google Maps 開啟車站</a>
+                        <a class="btn btn-primary" href="${gmapTransitUrl}" target="_blank" rel="noopener">🚆 Google Maps 大眾運輸路線</a>
+                    </div>
+                </div>
+
+                <div class="detail-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">從東京站出發最速時間</div>
+                        <div class="stat-val" style="color:var(--jr-green)">${st.time === 0 ? '起點站 (0 分)' : '約 ' + st.time + ' 分鐘'}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">代表最速車種</div>
+                        <div class="stat-val">${st.train}</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">單程指定席參考票價</div>
+                        <div class="stat-val">${st.fare === 0 ? '起點' : '¥' + st.fare.toLocaleString()}</div>
+                    </div>
+                </div>
+
+                <div style="font-size:0.82rem;color:var(--slate-600);margin-bottom:12px;">
+                    <strong>可搭乘列車：</strong>${st.eligible}
+                </div>
+
+                <div style="font-size:0.85rem;font-weight:800;color:var(--slate-800);">附近精選景點</div>
+                <div class="attr-mini-list">
+                    ${st.attractions.map(a => `
+                        <div class="attr-mini-card">
+                            <div style="font-weight:800;font-size:0.88rem;color:var(--slate-900);">${a.name}</div>
+                            <div style="font-size:0.75rem;color:var(--jr-green);font-weight:700;margin:2px 0;">交通：${a.access}</div>
+                            <div style="font-size:0.78rem;color:var(--slate-600);">${a.desc}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 5. Tab 2: 回本試算器
+        // ==========================================
+        function initCalculatorOptions() {
+            const sel = document.getElementById('calc-add-select');
+            sel.innerHTML = CALC_ROUTE_OPTIONS.map((opt, idx) =>
+                `<option value="${idx}">${opt.label} — ¥${opt.fare.toLocaleString()}</option>`
+            ).join('');
+            renderCalculator();
+        }
+
+        function onPassTypeChange() {
+            const val = document.getElementById('calc-pass-select').value;
+            document.getElementById('calc-pass-price').value = val;
+            renderCalculator();
+        }
+
+        function addSelectedSegment() {
+            const idx = document.getElementById('calc-add-select').value;
+            const item = CALC_ROUTE_OPTIONS[idx];
+            if (item) {
+                calcSegments.push({ ...item });
+                renderCalculator();
+                showToast(`已加入：${item.label}`);
+            }
+        }
+
+        function removeSegment(index) {
+            calcSegments.splice(index, 1);
+            renderCalculator();
+        }
+
+        function clearCalcSegments() {
+            calcSegments = [];
+            renderCalculator();
+        }
+
+        function applyPreset(key) {
+            if (key === 'tohoku5') {
+                document.getElementById('calc-pass-select').value = '30000';
+                document.getElementById('calc-pass-price').value = 30000;
+                calcSegments = [
+                    { label: '東京 → 秋田（秋田新幹線）', fare: 18120 },
+                    { label: '秋田 → 角館（秋田新幹線）', fare: 2800 },
+                    { label: '角館 → 盛岡（秋田新幹線）', fare: 3800 },
+                    { label: '盛岡 → 大石田／銀山溫泉（新幹線轉乘）', fare: 8500 },
+                    { label: '大石田 → 東京（山形新幹線）', fare: 12780 }
+                ];
+            } else if (key === 'sendai5') {
+                document.getElementById('calc-pass-select').value = '30000';
+                document.getElementById('calc-pass-price').value = 30000;
+                calcSegments = [
+                    { label: '成田機場 → 東京（N\'EX）', fare: 3070 },
+                    { label: '東京 → 仙台（東北新幹線）', fare: 11410 },
+                    { label: '仙台 → 山形（JR 仙山線）', fare: 1170 },
+                    { label: '山形 → 大石田（山形新幹線）', fare: 2100 },
+                    { label: '大石田 → 東京（山形新幹線）', fare: 12780 },
+                    { label: '東京 → 成田機場（N\'EX）', fare: 3070 }
+                ];
+            } else if (key === 'nagano5') {
+                document.getElementById('calc-pass-select').value = '27000';
+                document.getElementById('calc-pass-price').value = 27000;
+                calcSegments = [
+                    { label: '成田機場 → 東京（N\'EX）', fare: 3070 },
+                    { label: '東京 → 輕井澤（北陸新幹線）', fare: 6020 },
+                    { label: '輕井澤 → 長野（北陸新幹線）', fare: 3420 },
+                    { label: '長野 → 越後湯澤（經高崎新幹線）', fare: 7900 },
+                    { label: '越後湯澤 → 東京（上越新幹線）', fare: 6690 },
+                    { label: '東京 → 成田機場（N\'EX）', fare: 3070 }
+                ];
+            }
+            renderCalculator();
+            showToast('已套用行程範本！');
+        }
+
+        function renderCalculator() {
+            const passPrice = Math.max(1, Number(document.getElementById('calc-pass-price').value) || 30000);
+            const total = calcSegments.reduce((sum, s) => sum + s.fare, 0);
+            const diff = total - passPrice;
+            const pct = Math.min(100, Math.round((total / passPrice) * 100));
+
+            document.getElementById('calc-total-fare').textContent = `¥${total.toLocaleString()}`;
+            document.getElementById('calc-progress-bar').style.width = `${pct}%`;
+            document.getElementById('calc-percent-text').textContent = `回本進度 ${Math.round((total / passPrice) * 100)}%（PASS 票價 ¥${passPrice.toLocaleString()}）`;
+
+            const badge = document.getElementById('calc-status-badge');
+            if (diff >= 0) {
+                badge.textContent = `🎉 已回本！現省 ¥${diff.toLocaleString()}`;
+                badge.style.color = '#008C45';
+            } else {
+                badge.textContent = `距離回本還差 ¥${Math.abs(diff).toLocaleString()}`;
+                badge.style.color = '#D97706';
+            }
+
+            const listEl = document.getElementById('calc-segments-list');
+            if (calcSegments.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center;padding:18px;color:var(--slate-400);font-size:0.85rem;">尚未加入區間，請點選上方按鈕加入</div>`;
+                return;
+            }
+            listEl.innerHTML = calcSegments.map((s, idx) => `
+                <div class="segment-row">
+                    <span><strong>#${idx + 1}</strong> ${s.label}</span>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <strong style="color:var(--slate-900);">¥${s.fare.toLocaleString()}</strong>
+                        <button class="btn btn-outline" style="padding:4px 8px;font-size:0.75rem;" onclick="removeSegment(${idx})">移除</button>
                     </div>
                 </div>
             `).join('');
         }
 
         // ==========================================
-        // 5. 新幹線時間對照表
+        // 6. Tab 3: 可搭乘車種圖鑑
         // ==========================================
+        function filterTrains(cat) {
+            document.querySelectorAll('#train-cat-chips .chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.cat === cat);
+            });
+            const list = cat === 'all' ? TRAINS : TRAINS.filter(t => t.cat === cat);
+            document.getElementById('trains-grid').innerHTML = list.map(t => `
+                <div class="card train-card" style="border-top-color:${t.color}">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+                            <h3 style="font-size:0.98rem;font-weight:800;color:var(--slate-900);">${t.name}</h3>
+                            <span class="seat-badge ${t.reserved ? 'seat-reserved' : 'seat-both'}">${t.seat}</span>
+                        </div>
+                        <div style="font-size:0.78rem;font-weight:700;color:${t.color};margin-bottom:6px;">${t.route}</div>
+                        <p style="font-size:0.82rem;color:var(--slate-600);">${t.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 7. Tab 4: 新幹線時間對照表與站間估算
+        // ==========================================
+        function initTimeLookup() {
+            const fromSel = document.getElementById('lookup-from');
+            const toSel = document.getElementById('lookup-to');
+            const opts = STATIONS.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            fromSel.innerHTML = opts;
+            toSel.innerHTML = opts;
+            fromSel.value = 'tokyo';
+            toSel.value = 'sendai';
+            updateStationLookup();
+        }
+
+        function updateStationLookup() {
+            const fromId = document.getElementById('lookup-from').value;
+            const toId = document.getElementById('lookup-to').value;
+            const resEl = document.getElementById('lookup-result');
+            if (fromId === toId) {
+                resEl.textContent = '出發站與抵達站相同';
+                return;
+            }
+            const s1 = STATIONS.find(s => s.id === fromId);
+            const s2 = STATIONS.find(s => s.id === toId);
+            const shareLine = s1.lines.some(l => s2.lines.includes(l));
+            let estMin = 0;
+            if (fromId === 'tokyo' || toId === 'tokyo') {
+                estMin = Math.max(s1.time, s2.time);
+            } else if (shareLine) {
+                estMin = Math.max(15, Math.abs(s1.time - s2.time));
+            } else {
+                estMin = Math.round(s1.time + s2.time - 20);
+            }
+            const transferNote = shareLine ? '可直達或同線轉乘' : '建議於東京 / 大宮 / 盛岡 / 福島轉乘';
+            resEl.textContent = `預估乘車時間約 ${estMin} 分鐘（${transferNote}）`;
+        }
+
         function renderTimesTable() {
             const line = document.getElementById('times-line-filter').value;
             const sort = document.getElementById('times-sort').value;
-            const q = document.getElementById('times-search').value.trim().toLowerCase();
-
             let list = STATIONS.filter(s => s.id !== 'tokyo');
             if (line !== 'all') list = list.filter(s => s.lines.includes(line));
-            if (q) list = list.filter(s => s.name.toLowerCase().includes(q) || s.en.toLowerCase().includes(q));
 
             list.sort((a, b) => {
-                if (sort === 'time-asc') return a.minTime - b.minTime;
-                if (sort === 'time-desc') return b.minTime - a.minTime;
+                if (sort === 'time-asc') return a.time - b.time;
+                if (sort === 'time-desc') return b.time - a.time;
                 if (sort === 'fare-desc') return b.fare - a.fare;
                 return a.fare - b.fare;
             });
 
-            const maxTime = 217;
-            document.getElementById('times-table-body').innerHTML = list.map(st => {
-                const barPct = Math.max(6, Math.min(100, (st.minTime / maxTime) * 100));
-                const color = LINE_COLORS[st.lines[0]];
+            const maxT = 220;
+            document.getElementById('times-tbody').innerHTML = list.map(st => {
+                const pct = Math.min(100, Math.max(5, Math.round((st.time / maxT) * 100)));
+                const color = LINE_META[st.lines[0]].color;
                 return `
-                    <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-3 px-4">
-                            <div class="font-bold text-slate-900">${st.name}</div>
-                            <div class="text-[11px] text-slate-400">${st.en}</div>
+                    <tr>
+                        <td><strong>${st.name}</strong> <span style="font-size:0.75rem;color:var(--slate-400)">${st.jp}</span></td>
+                        <td>${st.lines.map(l => `<span class="line-badge" style="background:${LINE_META[l].color}">${LINE_META[l].name}</span>`).join('')}</td>
+                        <td>
+                            <div style="font-weight:800;font-size:0.82rem;">約 ${st.time} 分鐘</div>
+                            <div class="duration-bar-bg"><div class="duration-bar-fill" style="width:${pct}%;background:${color}"></div></div>
                         </td>
-                        <td class="py-3 px-4">
-                            <div class="flex flex-wrap gap-1">
-                                ${st.lines.map(l => `<span class="px-2 py-0.5 rounded text-[10px] font-bold text-white" style="background:${LINE_COLORS[l]}">${LINE_NAMES[l].replace('新幹線','')}</span>`).join('')}
-                            </div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="flex items-center justify-between text-xs font-bold mb-1">
-                                <span>最快 ${st.minTime} 分</span>
-                            </div>
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="h-full rounded-full" style="width:${barPct}%;background:${color}"></div>
-                            </div>
-                        </td>
-                        <td class="py-3 px-4 text-xs text-slate-600">
-                            <div>${st.timeText}</div>
-                            <div class="text-[11px] text-slate-400 mt-0.5">${st.train}</div>
-                        </td>
-                        <td class="py-3 px-4 text-right font-bold text-slate-900">¥${st.fare.toLocaleString()}</td>
-                        <td class="py-3 px-4 text-center">
-                            <button onclick="jumpToMapStation('${st.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-jr-green hover:bg-emerald-100 text-xs font-bold transition-colors">
-                                地圖查看
-                            </button>
+                        <td style="color:var(--slate-600);font-size:0.82rem;">${st.train}</td>
+                        <td style="text-align:right;font-weight:800;">¥${st.fare.toLocaleString()}</td>
+                        <td style="text-align:center;">
+                            <button class="btn btn-outline" style="padding:5px 10px;font-size:0.76rem;" onclick="jumpToMap('${st.id}')">地圖定位</button>
                         </td>
                     </tr>
                 `;
             }).join('');
         }
 
-        function jumpToMapStation(id) {
+        function jumpToMap(stationId) {
             switchTab('map');
-            setTimeout(() => selectStation(id, true), 200);
+            setTimeout(() => {
+                selectStation(stationId, true);
+                if (gMap) google.maps.event.trigger(gMap, 'resize');
+            }, 150);
         }
 
         // ==========================================
-        // 6. 周邊景點探索
+        // 8. Tab 5: 周邊景點探索
         // ==========================================
-        function filterAttractions(tag) {
-            document.querySelectorAll('.attr-filter-btn').forEach(btn => {
-                btn.className = btn.dataset.tag === tag
-                    ? 'attr-filter-btn bg-jr-dark text-white px-3 py-1.5 rounded-full text-xs font-semibold'
-                    : 'attr-filter-btn bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-1.5 rounded-full text-xs font-semibold';
+        function setAttrRegion(region) {
+            activeAttrRegion = region;
+            document.querySelectorAll('#attr-region-chips .chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.region === region);
             });
+            renderAttractions();
+        }
 
-            const allAttrs = [];
-            STATIONS.forEach(st => {
-                st.attractions.forEach(a => {
-                    allAttrs.push({ ...a, stationName: st.name, stationId: st.id, minTime: st.minTime, color: LINE_COLORS[st.lines[0]] });
-                });
+        function setAttrCat(cat) {
+            activeAttrCat = cat;
+            document.querySelectorAll('#attr-cat-chips .chip').forEach(c => {
+                c.classList.toggle('active', c.dataset.cat === cat);
             });
+            renderAttractions();
+        }
 
-            const list = tag === 'all'
-                ? allAttrs
-                : tag === 'free-only'
-                    ? allAttrs.filter(a => a.pass)
-                    : allAttrs.filter(a => a.tags.includes(tag));
-
+        function renderAttractions() {
+            const list = ATTRACTIONS.filter(a =>
+                (activeAttrRegion === 'all' || a.region === activeAttrRegion) &&
+                (activeAttrCat === 'all' || a.cat === activeAttrCat)
+            );
             document.getElementById('attractions-grid').innerHTML = list.map(a => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+                <div class="card attr-card">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-bold text-white px-2 py-0.5 rounded" style="background:${a.color}">${a.stationName}站 (${a.minTime === 0 ? '起點' : a.minTime + '分'})</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${a.pass ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}">
-                                ${a.pass ? 'PASS 涵蓋' : '轉乘另購'}
-                            </span>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                            <span class="line-badge" style="background:var(--jr-green);margin:0;">${a.station}</span>
+                            <span class="tag-pill">${a.region} ・ ${a.cat}</span>
                         </div>
-                        <h3 class="text-base font-bold text-slate-900">${a.name}</h3>
-                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${a.desc}</p>
+                        <h3 style="font-size:1.02rem;font-weight:800;color:var(--slate-900);">${a.name}</h3>
+                        <p style="font-size:0.82rem;color:var(--slate-600);margin:6px 0 10px;">${a.desc}</p>
+                        <div style="font-size:0.76rem;color:var(--slate-500);">
+                            <div><strong>交通：</strong>${a.access}</div>
+                            <div><strong>最佳季節：</strong>${a.season}</div>
+                        </div>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                        <button onclick="jumpToMapStation('${a.stationId}')" class="text-xs font-semibold text-jr-green hover:underline">定位車站</button>
-                        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.name + ' 日本')}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold">
-                            Google 地圖 <i data-lucide="external-link" class="w-3 h-3"></i>
-                        </a>
+                    <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--slate-100);">
+                        <button class="btn btn-outline" style="flex:1;font-size:0.78rem;" onclick="jumpToMap('${a.stationId}')">在地圖查看車站</button>
+                        <a class="btn btn-blue" style="flex:1;font-size:0.78rem;" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.name + ' 日本')}" target="_blank" rel="noopener">Google Maps 查景點</a>
                     </div>
                 </div>
             `).join('');
-            lucide.createIcons();
         }
 
         // ==========================================
-        // 7. 分頁切換與 Toast
+        // 9. 分頁切換、API Modal、Toast
         // ==========================================
         function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('text-slate-300', 'hover:bg-slate-800');
-                } else {
-                    btn.classList.remove('tab-active');
-                    btn.classList.add('text-slate-300', 'hover:bg-slate-800');
-                }
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.tab === tabId);
             });
-
-            if (tabId === 'map' && map) {
-                setTimeout(() => map.invalidateSize(), 150);
+            if (tabId === 'map' && gMap) {
+                setTimeout(() => google.maps.event.trigger(gMap, 'resize'), 100);
             }
-            lucide.createIcons();
+        }
+
+        function openApiModal() {
+            document.getElementById('api-key-input').value = getActiveApiKey();
+            document.getElementById('api-modal').classList.add('open');
+        }
+
+        function closeApiModal() {
+            document.getElementById('api-modal').classList.remove('open');
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('api-key-input').value.trim();
+            if (!val) {
+                showToast('請輸入有效的 API Key');
+                return;
+            }
+            try { localStorage.setItem(STORAGE_API_KEY, val); } catch (e) {}
+            location.reload();
+        }
+
+        function resetApiKey() {
+            try { localStorage.removeItem(STORAGE_API_KEY); } catch (e) {}
+            location.reload();
         }
 
         function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-msg').textContent = msg;
-            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-            }, 2200);
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
         }
 
-        // 啟動
+        // 頁面初始化
         window.onload = function() {
-            lucide.createIcons();
-            initMap();
-            renderCalculator();
+            renderStationList();
+            selectStation('sendai', false);
+            initCalculatorOptions();
             filterTrains('all');
+            initTimeLookup();
             renderTimesTable();
-            filterAttractions('all');
+            renderAttractions();
+            loadGoogleMapsScript();
         };
     </script>
 </body>
